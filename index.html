@@ -7,20 +7,24 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Amiri:wght@400;700&display=swap');
         
         body { 
             font-family: 'Plus Jakarta Sans', sans-serif; 
-            background-color: #f1f5f9;
+            background-color: #f8fafc;
             overflow-x: hidden;
         }
         
         .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-arab { font-family: 'Amiri', serif; }
 
-        /* Scrollbar */
+        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #e2e8f0; }
         ::-webkit-scrollbar-thumb { background: #005d2e; border-radius: 3px; }
+
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.5s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
     </style>
     <script>
         tailwind.config = {
@@ -45,28 +49,26 @@
     
     <nav class="bg-uin-primary text-white shadow-xl sticky top-0 z-50 w-full border-b-4 border-uin-secondary">
         <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-4">
-                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-uin-primary font-black text-xl shadow-lg transform hover:scale-105 transition-transform">
+            <div class="flex items-center gap-3 md:gap-4">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-uin-primary font-black text-xl shadow-lg shrink-0">
                     UIN
                 </div>
                 <div class="leading-none">
                     <h1 class="text-sm md:text-lg font-bold tracking-tight">JADWAL PASCASARJANA</h1>
-                    <p class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest mt-1">UIN Maulana Malik Ibrahim Malang</p>
+                    <p class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest mt-1">TA 2025/2026</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-6">
+            <div class="flex items-center gap-4 md:gap-6">
                 <div class="hidden md:block text-right">
                     <div class="text-2xl font-mono font-bold leading-none tracking-tighter text-white">{{ currentTime }}</div>
                     <div class="text-[10px] text-uin-secondary font-bold uppercase tracking-widest mt-1">{{ currentDay }}, {{ currentDate }}</div>
                 </div>
-
                 <div class="h-8 w-px bg-white/20 hidden md:block"></div>
-
                 <button @click="showRanking = !showRanking" 
-                    class="bg-white text-uin-primary hover:bg-yellow-50 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all shadow-lg flex items-center gap-2 border border-transparent hover:border-uin-secondary">
-                    <span v-if="!showRanking">📊 Buka Analisis</span>
-                    <span v-else>✕ Tutup Analisis</span>
+                    class="bg-white text-uin-primary hover:bg-yellow-50 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all shadow-lg flex items-center gap-2 border border-transparent hover:border-uin-secondary whitespace-nowrap">
+                    <span v-if="!showRanking">📊 Analisis SKS</span>
+                    <span v-else>✕ Tutup</span>
                 </button>
             </div>
         </div>
@@ -82,22 +84,22 @@
         </div>
     </div>
 
-    <main class="flex-grow max-w-7xl mx-auto w-full px-3 md:px-4 py-6">
+    <main class="flex-grow max-w-7xl mx-auto w-full px-3 md:px-4 py-6 flex flex-col">
         
-        <div v-if="showRanking" class="space-y-8 animate-fade-in">
+        <div v-if="showRanking" class="space-y-8 animate-fade-in mb-8">
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-gradient-to-br from-uin-primary to-green-800 rounded-xl p-5 text-white shadow-lg relative overflow-hidden group">
                     <div class="absolute right-0 top-0 opacity-10 transform translate-x-4 -translate-y-4">
                         <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                     </div>
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-green-200 mb-1">Beban Mengajar Terbanyak (Global)</h3>
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-green-200 mb-1">Total SKS Terbanyak</h3>
                     <div class="flex justify-between items-end relative z-10">
                         <div>
-                            <div class="text-2xl font-bold leading-tight">{{ globalStats.top.name }}</div>
-                            <div class="text-[10px] bg-white/20 px-2 py-0.5 rounded w-fit mt-2">Seluruh Semester</div>
+                            <div class="text-lg md:text-xl font-bold leading-tight line-clamp-2">{{ globalStats.top.name }}</div>
+                            <div class="text-[10px] bg-white/20 px-2 py-0.5 rounded w-fit mt-2">Berdasarkan Filter Aktif</div>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right shrink-0 ml-2">
                             <div class="text-4xl font-black font-mono">{{ globalStats.top.total }}</div>
                             <div class="text-[10px] font-bold uppercase">SKS Total</div>
                         </div>
@@ -105,13 +107,13 @@
                 </div>
 
                 <div class="bg-white rounded-xl p-5 text-slate-800 shadow-lg border border-slate-200 relative overflow-hidden">
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Beban Mengajar Paling Sedikit (Global)</h3>
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Total SKS Paling Sedikit</h3>
                     <div class="flex justify-between items-end relative z-10">
                         <div>
-                            <div class="text-xl font-bold leading-tight text-slate-700">{{ globalStats.bottom.name }}</div>
-                            <div class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded w-fit mt-2 border border-slate-200">Seluruh Semester</div>
+                            <div class="text-lg md:text-xl font-bold leading-tight text-slate-700 line-clamp-2">{{ globalStats.bottom.name }}</div>
+                            <div class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded w-fit mt-2 border border-slate-200">Berdasarkan Filter Aktif</div>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right shrink-0 ml-2">
                             <div class="text-4xl font-black font-mono text-uin-secondary">{{ globalStats.bottom.total }}</div>
                             <div class="text-[10px] font-bold uppercase text-slate-400">SKS Total</div>
                         </div>
@@ -119,129 +121,140 @@
                 </div>
             </div>
 
-            <div v-for="(lecturers, smt) in rankingBySmt" :key="smt" class="space-y-3">
-                
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border-l-4 border-uin-secondary">
-                    <div>
-                        <h3 class="text-uin-primary font-black text-lg uppercase tracking-tight">SEMESTER {{ smt }}</h3>
-                        <p class="text-xs text-slate-400 font-bold uppercase">Analisis Distribusi Beban SKS</p>
-                    </div>
-                    
-                    <div class="flex gap-3">
-                        <div class="bg-green-50 px-3 py-2 rounded-lg border border-green-100 min-w-[140px]">
-                            <div class="text-[9px] font-bold text-green-600 uppercase mb-0.5">Tertinggi SMT {{ smt }}</div>
-                            <div class="text-xs font-bold text-slate-800 truncate max-w-[150px]">{{ lecturers[0].name }}</div>
-                            <div class="text-[10px] font-mono font-bold text-uin-primary">{{ lecturers[0].total }} SKS</div>
+            <div v-if="Object.keys(rankingBySmt).length > 0">
+                <div v-for="(lecturers, smt) in rankingBySmt" :key="smt" class="space-y-3 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border-l-4 border-uin-secondary">
+                        <div>
+                            <h3 class="text-uin-primary font-black text-lg uppercase tracking-tight">SEMESTER {{ smt }}</h3>
+                            <p class="text-xs text-slate-400 font-bold uppercase">Analisis Beban Mengajar</p>
                         </div>
-                        <div class="bg-orange-50 px-3 py-2 rounded-lg border border-orange-100 min-w-[140px]">
-                            <div class="text-[9px] font-bold text-orange-600 uppercase mb-0.5">Terendah SMT {{ smt }}</div>
-                            <div class="text-xs font-bold text-slate-800 truncate max-w-[150px]">{{ lecturers[lecturers.length - 1].name }}</div>
-                            <div class="text-[10px] font-mono font-bold text-uin-secondary">{{ lecturers[lecturers.length - 1].total }} SKS</div>
+                        <div class="flex gap-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                            <div class="bg-green-50 px-3 py-2 rounded-lg border border-green-100 min-w-[140px] flex-1 md:flex-none">
+                                <div class="text-[9px] font-bold text-green-600 uppercase mb-0.5">Tertinggi</div>
+                                <div class="text-xs font-bold text-slate-800 truncate max-w-[150px]">{{ lecturers[0]?.name || '-' }}</div>
+                                <div class="text-[10px] font-mono font-bold text-uin-primary">{{ lecturers[0]?.total || 0 }} SKS</div>
+                            </div>
+                            <div class="bg-orange-50 px-3 py-2 rounded-lg border border-orange-100 min-w-[140px] flex-1 md:flex-none">
+                                <div class="text-[9px] font-bold text-orange-600 uppercase mb-0.5">Terendah</div>
+                                <div class="text-xs font-bold text-slate-800 truncate max-w-[150px]">{{ lecturers[lecturers.length - 1]?.name || '-' }}</div>
+                                <div class="text-[10px] font-mono font-bold text-uin-secondary">{{ lecturers[lecturers.length - 1]?.total || 0 }} SKS</div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs md:text-sm">
-                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
-                                <tr>
-                                    <th class="px-5 py-3 w-12 text-center">Rank</th>
-                                    <th class="px-5 py-3">Nama Dosen Pengampu</th>
-                                    <th class="px-5 py-3 text-right">Total Beban</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                <tr v-for="(lec, idx) in lecturers" class="hover:bg-yellow-50/50 transition-colors group">
-                                    <td class="px-5 py-2.5 text-center font-bold" :class="idx < 3 ? 'text-uin-secondary' : 'text-slate-300'">#{{ idx + 1 }}</td>
-                                    <td class="px-5 py-2.5 font-bold text-slate-700 group-hover:text-uin-primary transition-colors">{{ lec.name }}</td>
-                                    <td class="px-5 py-2.5 text-right font-mono font-bold text-slate-800">{{ lec.total }} <span class="text-[9px] text-slate-400 font-sans">SKS</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs md:text-sm">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
+                                    <tr>
+                                        <th class="px-5 py-3 w-12 text-center">Rank</th>
+                                        <th class="px-5 py-3">Nama Dosen Pengampu</th>
+                                        <th class="px-5 py-3 text-right">Total Beban</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr v-for="(lec, idx) in lecturers" class="hover:bg-yellow-50/50 transition-colors group">
+                                        <td class="px-5 py-2.5 text-center font-bold" :class="idx < 3 ? 'text-uin-secondary' : 'text-slate-300'">#{{ idx + 1 }}</td>
+                                        <td class="px-5 py-2.5 font-bold text-slate-700 group-hover:text-uin-primary transition-colors">
+                                            {{ lec.name }}
+                                            <span v-if="lec.count > 1" class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-gray-100 text-gray-500">{{ lec.count }} Kls</span>
+                                        </td>
+                                        <td class="px-5 py-2.5 text-right font-mono font-bold text-slate-800">{{ lec.total }} <span class="text-[9px] text-slate-400 font-sans">SKS</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div v-else class="space-y-8">
-            
-            <div v-if="search" class="bg-uin-primary text-white px-5 py-3 rounded-xl shadow-lg flex justify-between items-center">
+        <div v-else class="space-y-8 mb-8">
+            <div v-if="search" class="bg-uin-primary text-white px-5 py-3 rounded-xl shadow-lg flex justify-between items-center animate-fade-in">
                 <span class="font-bold text-sm">🔍 Hasil Pencarian: "{{ search }}"</span>
-                <span class="bg-white/20 px-2 py-0.5 rounded text-xs font-mono">{{ filteredSchedule.length }} Data Ditemukan</span>
+                <span class="bg-white/20 px-2 py-0.5 rounded text-xs font-mono">{{ filteredSchedule.length }} Data</span>
             </div>
 
-            <div v-for="(dayItems, day) in (search ? searchResultsGroupedByDay : groupedSchedule)" :key="day" class="animate-fade-in">
-                
-                <div class="flex items-center gap-4 mb-3">
-                    <div class="bg-gradient-to-r from-uin-primary to-green-700 text-white px-6 py-1.5 rounded-lg text-sm font-black uppercase tracking-widest shadow-md">
-                        {{ day }}
+            <div v-if="filteredSchedule.length > 0">
+                <div v-for="(dayItems, day) in (search ? searchResultsGroupedByDay : groupedSchedule)" :key="day" class="animate-fade-in mb-6">
+                    <div class="flex items-center gap-4 mb-3">
+                        <div class="bg-gradient-to-r from-uin-primary to-green-700 text-white px-6 py-1.5 rounded-lg text-sm font-black uppercase tracking-widest shadow-md">{{ day }}</div>
+                        <div class="h-0.5 bg-slate-200 flex-grow rounded-full"></div>
                     </div>
-                    <div class="h-0.5 bg-slate-200 flex-grow rounded-full"></div>
-                </div>
-
-                <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200 tracking-wider">
-                                <tr>
-                                    <th class="px-4 py-3 border-r border-slate-100 w-28">Waktu & Kelas</th>
-                                    <th class="px-4 py-3 border-r border-slate-100">Mata Kuliah & Program Studi</th>
-                                    <th class="px-4 py-3 border-r border-slate-100 w-24 text-center">Ruang</th>
-                                    <th class="px-4 py-3 w-1/3">Dosen Pengampu</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-xs divide-y divide-slate-100">
-                                <tr v-for="item in dayItems" :key="item.id" class="hover:bg-yellow-50 transition-colors group">
-                                    
-                                    <td class="px-4 py-3 border-r border-slate-100 align-top bg-slate-50/50 group-hover:bg-yellow-50/50 whitespace-nowrap">
-                                        <div class="font-mono font-bold text-slate-800 text-sm mb-1">{{ item.waktu }}</div>
-                                        <div class="flex gap-1 flex-wrap">
-                                            <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[9px]">SMT {{ item.smt }}</span>
-                                            <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[9px]">Kls {{ item.kelas }}</span>
-                                        </div>
-                                    </td>
-
-                                    <td class="px-4 py-3 border-r border-slate-100 align-top">
-                                        <div class="font-bold text-uin-primary text-sm leading-tight mb-1">{{ item.matakuliah }}</div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">{{ item.prodi }} • {{ item.sks }} SKS</div>
-                                    </td>
-
-                                    <td class="px-4 py-3 border-r border-slate-100 align-middle text-center">
-                                        <span class="bg-uin-secondary text-white px-3 py-1 rounded-md font-bold text-xs shadow-sm whitespace-nowrap">
-                                            {{ item.ruang }}
-                                        </span>
-                                    </td>
-
-                                    <td class="px-4 py-3 align-top space-y-1.5">
-                                        <div class="flex items-start gap-2" :class="{'opacity-100': isMatch(item.dosen1), 'opacity-90': !isMatch(item.dosen1)}">
-                                            <div class="w-4 h-4 rounded-full bg-uin-light border border-green-200 flex items-center justify-center text-[9px] font-bold text-uin-primary mt-0.5 shrink-0">1</div>
-                                            <span class="text-slate-700 font-semibold" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen1)}">{{ item.dosen1 }}</span>
-                                        </div>
-                                        <div v-if="item.dosen2" class="flex items-start gap-2">
-                                            <div class="w-4 h-4 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-500 mt-0.5 shrink-0">2</div>
-                                            <span class="text-slate-600 font-medium" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen2)}">{{ item.dosen2 }}</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200 tracking-wider">
+                                    <tr>
+                                        <th class="px-4 py-3 border-r border-slate-100 w-28">Waktu & Kelas</th>
+                                        <th class="px-4 py-3 border-r border-slate-100">Mata Kuliah & Program Studi</th>
+                                        <th class="px-4 py-3 border-r border-slate-100 w-24 text-center">Ruang</th>
+                                        <th class="px-4 py-3 w-1/3">Dosen Pengampu</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-xs divide-y divide-slate-100">
+                                    <tr v-for="item in dayItems" :key="item.id" class="hover:bg-yellow-50 transition-colors group">
+                                        <td class="px-4 py-3 border-r border-slate-100 align-top bg-slate-50/50 group-hover:bg-yellow-50/50 whitespace-nowrap">
+                                            <div class="font-mono font-bold text-slate-800 text-sm mb-1">{{ item.waktu }}</div>
+                                            <div class="flex gap-1 flex-wrap">
+                                                <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[9px]">SMT {{ item.smt }}</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[9px]">Kls {{ item.kelas }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 border-r border-slate-100 align-top">
+                                            <div class="font-bold text-uin-primary text-sm leading-tight mb-1">{{ item.matakuliah }}</div>
+                                            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">{{ item.prodi }} • {{ item.sks }} SKS</div>
+                                        </td>
+                                        <td class="px-4 py-3 border-r border-slate-100 align-middle text-center">
+                                            <span class="bg-uin-secondary text-white px-3 py-1 rounded-md font-bold text-xs shadow-sm whitespace-nowrap">{{ item.ruang }}</span>
+                                        </td>
+                                        <td class="px-4 py-3 align-top space-y-1.5">
+                                            <div class="flex items-start gap-2" :class="{'opacity-100': isMatch(item.dosen1), 'opacity-90': !isMatch(item.dosen1)}">
+                                                <div class="w-4 h-4 rounded-full bg-uin-light border border-green-200 flex items-center justify-center text-[9px] font-bold text-uin-primary mt-0.5 shrink-0">1</div>
+                                                <span class="text-slate-700 font-semibold" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen1)}">{{ item.dosen1 }}</span>
+                                            </div>
+                                            <div v-if="item.dosen2" class="flex items-start gap-2">
+                                                <div class="w-4 h-4 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-500 mt-0.5 shrink-0">2</div>
+                                                <span class="text-slate-600 font-medium" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen2)}">{{ item.dosen2 }}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
-            
-            <div v-if="filteredSchedule.length === 0" class="flex flex-col items-center justify-center py-16 bg-white rounded-xl border border-slate-200 shadow-sm text-center">
-                <div class="bg-slate-100 p-4 rounded-full mb-4">
-                    <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+
+        <div class="mt-auto">
+            <transition name="fade" mode="out-in">
+                <div v-if="filteredSchedule.length === 0" class="flex flex-col items-center justify-center py-20 bg-white rounded-xl border-2 border-dashed border-slate-300 shadow-sm text-center mx-auto max-w-2xl px-6">
+                    <div class="bg-uin-light p-4 rounded-full mb-6">
+                        <svg class="w-10 h-10 text-uin-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-arab text-slate-800 mb-2 leading-relaxed" dir="rtl">{{ currentQuote.arabic }}</h3>
+                    <p class="text-lg font-bold text-uin-primary mb-1 italic">"{{ currentQuote.translation }}"</p>
+                    <p class="text-sm text-slate-500">{{ currentQuote.english }}</p>
+                    <div class="mt-6 text-xs text-slate-400 font-mono bg-slate-100 px-3 py-1 rounded-full">Kata Mutiara Pendidikan</div>
                 </div>
-                <p class="text-slate-500 font-bold">Tidak ada data jadwal yang ditemukan.</p>
-                <p class="text-slate-400 text-xs mt-1">Coba kata kunci lain atau periksa ejaan Anda.</p>
-            </div>
+
+                <div v-else class="bg-gradient-to-r from-uin-primary to-green-800 rounded-xl p-6 text-white shadow-lg text-center mt-8 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-yellow-400/30">
+                        <div class="h-full bg-yellow-400 transition-all duration-[5000ms] ease-linear w-full" :key="quoteKey"></div>
+                    </div>
+                    <div class="relative z-10">
+                        <h3 class="text-2xl md:text-3xl font-arab mb-3 leading-relaxed drop-shadow-md" dir="rtl">{{ currentQuote.arabic }}</h3>
+                        <p class="text-sm md:text-base font-bold text-yellow-300 mb-1 italic tracking-wide">"{{ currentQuote.translation }}"</p>
+                        <p class="text-xs md:text-sm text-green-100 font-light">{{ currentQuote.english }}</p>
+                    </div>
+                </div>
+            </transition>
         </div>
 
     </main>
 
-    <footer class="bg-uin-dark text-white py-6 mt-auto border-t-4 border-uin-secondary w-full">
+    <footer class="bg-uin-dark text-white py-6 mt-8 border-t-4 border-uin-secondary w-full">
         <div class="max-w-7xl mx-auto px-4 text-center">
             <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-1">Pascasarjana Universitas Islam Negeri Maulana Malik Ibrahim Malang</p>
             <p class="text-[9px] text-uin-secondary font-mono">Verified System • TA 2025/2026</p>
@@ -260,8 +273,65 @@
                 currentTime: '',
                 currentDate: '',
                 currentDay: '',
+                quoteIndex: 0,
+                quoteKey: 0,
                 // ==========================================
-                // DATA SCHEDULE (FULL DATABASE)
+                // 50 MAHFUDZOT / QUOTES (PENDIDIKAN)
+                // ==========================================
+                quotes: [
+                    { arabic: "مَنْ جَدَّ وَجَدَ", english: "He who succeeds is the one who strives.", translation: "Barang siapa bersungguh-sungguh, maka dia akan mendapatkan." },
+                    { arabic: "مَنْ صَبَرَ ظَفِرَ", english: "He who is patient will be lucky.", translation: "Barang siapa bersabar, maka dia akan beruntung." },
+                    { arabic: "مَنْ سَارَ عَلىَ الدَّرْبِ وَصَلَ", english: "He who walks on his track will arrive.", translation: "Barang siapa berjalan pada jalannya, maka dia akan sampai." },
+                    { arabic: "العِلْمُ بِلَا عَمَلٍ كَالشَّجَرِ بِلَا ثَمَر", english: "Knowledge without action is like a tree without fruit.", translation: "Ilmu tanpa amal bagaikan pohon tanpa buah." },
+                    { arabic: "اُطْلُبِ العِلْمَ مِنَ المَهْدِ إِلَى اللَّحْدِ", english: "Seek knowledge from the cradle to the grave.", translation: "Tuntutlah ilmu dari buaian hingga liang lahat." },
+                    { arabic: "الوَقْتُ أَثْمَنُ مِنَ الذَّهَبِ", english: "Time is more precious than gold.", translation: "Waktu itu lebih berharga daripada emas." },
+                    { arabic: "العَقْلُ السَّلِيمُ فِي الجِسْمِ السَّلِيمِ", english: "A healthy mind is in a healthy body.", translation: "Akal yang sehat terdapat pada badan yang sehat." },
+                    { arabic: "خَيْرُ جَلِيْسٍ فِي الزَمَانِ كِتَابٌ", english: "The best companion in current time is a book.", translation: "Sebaik-baik teman duduk pada setiap waktu adalah buku." },
+                    { arabic: "مَنْ عَرَفَ بُعْدَ السَّفَرِ اِسْتَعَدَّ", english: "Who knows the distance of travel, gets prepared.", translation: "Barang siapa tahu jauhnya perjalanan, dia akan bersiap-siap." },
+                    { arabic: "آفَةُ العِلْمِ النِسْيَانُ", english: "The disaster of knowledge is forgetfulness.", translation: "Bencana ilmu adalah lupa." },
+                    { arabic: "لَوْلَا العِلْمُ لَكَانَ النَاسُ كَالبَهَائِمِ", english: "Without knowledge, humans would be like animals.", translation: "Seandainya tiada berilmu, niscaya manusia itu seperti binatang." },
+                    { arabic: "تَعَلَّمْ فَإِنَّ العِلْمَ زَيْنٌ لِأَهْلِهِ", english: "Learn! For knowledge is an adornment for its owner.", translation: "Belajarlah! Karena ilmu itu perhiasan bagi pemiliknya." },
+                    { arabic: "العِلْمُ نُوْرٌ وَالجَهْلُ ظَلَامٌ", english: "Knowledge is light and ignorance is darkness.", translation: "Ilmu itu cahaya dan kebodohan itu kegelapan." },
+                    { arabic: "مَنْ قَلَّ صِدْقُهُ قَلَّ صَدِيْقُهُ", english: "He whose honesty is little, his friends are few.", translation: "Barang siapa sedikit benarnya/kejujurannya, sedikit pulalah temannya." },
+                    { arabic: "جَالِسْ أَهْلَ الصِدْقِ وَالوَفَاء", english: "Sit with people of honesty and loyalty.", translation: "Pergaulilah orang yang jujur dan menepati janji." },
+                    { arabic: "لَا تَحْتَقِرْ مَنْ دُوْنَكَ فَلِكُلِّ شَيْءٍ مَزِيَّةٌ", english: "Don't look down on others, everything has its merit.", translation: "Jangan menghina orang yang lebih rendah darimu, karena segala sesuatu memiliki kelebihan." },
+                    { arabic: "أَصْلِحْ نَفْسَكَ يَصْلُحْ لَكَ النَّاسُ", english: "Fix yourself, and people will be right with you.", translation: "Perbaikilah dirimu sendiri, niscaya orang lain akan baik padamu." },
+                    { arabic: "فَكِّرْ قَبْلَ أَنْ تَعْزِمَ", english: "Think before you decide.", translation: "Berpikirlah dahulu sebelum kamu berkemauan (merencanakan)." },
+                    { arabic: "مَنْ حَفَرَ حُفْرَةً وَقَعَ فِيْهَا", english: "He who digs a pit will fall into it.", translation: "Barang siapa menggali lubang, maka ia akan terperosok ke dalamnya." },
+                    { arabic: "بَيْضَةُ اليَوْمِ خَيْرٌ مِنْ دَجَاجَةِ الغَدِ", english: "An egg today is better than a hen tomorrow.", translation: "Telur hari ini lebih baik daripada ayam esok hari." },
+                    { arabic: "العِلْمُ فِي الصِّغَرِ كَالنَّقْشِ عَلَى الحَجَرِ", english: "Learning in childhood is like engraving on stone.", translation: "Belajar di waktu kecil bagaikan mengukir di atas batu." },
+                    { arabic: "العِلْمُ صَيْدٌ وَالكِتَابَةُ قَيْدُهُ", english: "Knowledge is prey and writing is its rope.", translation: "Ilmu adalah buruan dan tulisan adalah ikatannya." },
+                    { arabic: "لَا تُؤَخِّرْ عَمَلَكَ إِلَى الغَدِ مَا تَقْدِرُ أَنْ تَعْمَلَهُ اليَوْمَ", english: "Don't delay until tomorrow what you can do today.", translation: "Jangan tunda pekerjaanmu hingga esok hari, yang kamu dapat mengejarkannya hari ini." },
+                    { arabic: "خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ", english: "The best of people are the most beneficial to others.", translation: "Sebaik-baik manusia adalah yang paling bermanfaat bagi orang lain." },
+                    { arabic: "تَرْكُ الجَوَابِ عَلَى الجَاهِلِ جَوَابٌ", english: "Not answering the ignorant is an answer.", translation: "Tidak menjawab orang bodoh adalah sebuah jawaban." },
+                    { arabic: "مَنْ يَزْرَعْ يَحْصُدْ", english: "He who plants will harvest.", translation: "Barang siapa menanam, pasti akan memetik (memanen)." },
+                    { arabic: "رُبَّ أَخٍ لَمْ تَلِدْهُ أُمُّكَ", english: "Many a brother was not born of your mother.", translation: "Berapa banyak saudara yang tidak dilahirkan oleh ibumu." },
+                    { arabic: "لِسَانُكَ أَسَدُكَ إِنْ صُنْتَهُ صَانَكَ", english: "Your tongue is your lion; if you guard it, it guards you.", translation: "Lisanmu adalah harimaumu, jika kamu menjaganya, ia akan menjagamu." },
+                    { arabic: "اِحْرِصْ عَلَى حِفْظِ القُلُوْبِ مِنَ الأَذَى", english: "Strive to protect hearts from harm.", translation: "Berusahalah menjaga hati dari menyakiti." },
+                    { arabic: "بِقَدْرِ الكَدِّ تُكْتَسَبُ المَعَالِي", english: "According to the effort, heights are acquired.", translation: "Sebesar usaha yang dikeluarkan, sebesar itu pula kesuksesan yang didapat." },
+                    { arabic: "مَنْ طَلَبَ العُلَى سَهِرَ اللَّيَالِي", english: "He who seeks glory stays up at nights.", translation: "Barang siapa mencari kemuliaan, maka ia akan begadang (belajar) di malam hari." },
+                    { arabic: "المَرْءُ مَعَ مَنْ أَحَبَّ", english: "A person is with whom he loves.", translation: "Seseorang itu bersama orang yang dicintainya." },
+                    { arabic: "النَّدَامَةُ لَا تَنْفَعُ بَعْدَ فَوَاتِ الأَوَانِ", english: "Regret is useless after it's too late.", translation: "Penyesalan tidak berguna setelah terlambat." },
+                    { arabic: "خَيْرُ الكَلَامِ مَا قَلَّ وَدَلَّ", english: "The best speech is short and clear.", translation: "Sebaik-baik perkataan adalah yang sedikit dan jelas (padat)." },
+                    { arabic: "كُلُّ شَيْءٍ إِذَا كَثُرَ رَخُصَ إِلَّا الأَدَبَ", english: "Everything, if abundant, becomes cheap, except manners.", translation: "Segala sesuatu jika banyak menjadi murah, kecuali adab (budi pekerti)." },
+                    { arabic: "أَوَّلُ الغَضَبِ جُنُوْنٌ وَآخِرُهُ نَدَمٌ", english: "The beginning of anger is madness, and the end is regret.", translation: "Awal kemarahan adalah kegilaan dan akhirnya adalah penyesalan." },
+                    { arabic: "العَبْدُ يُضْرَبُ بِالعَصَا وَالحُرُّ تَكْفِيْهِ الإِشَارَةُ", english: "A slave is hit with a stick, but a hint is enough for the free.", translation: "Hamba sahaya dipukul dengan tongkat, tetapi orang merdeka cukup dengan isyarat." },
+                    { arabic: "اُنْظُرْ مَا قَالَ وَلَا تَنْظُرْ مَنْ قَالَ", english: "Look at what is said, not at who said it.", translation: "Lihatlah apa yang dikatakan, jangan lihat siapa yang mengatakan." },
+                    { arabic: "لِكُلِّ مَقَامٍ مَقَالٌ", english: "For every situation, there is a saying.", translation: "Tiap-tiap tempat ada kata-katanya (yang tepat)." },
+                    { arabic: "اليَدُ العُلْيَا خَيْرٌ مِنَ اليَدِ السُّفْلَى", english: "The upper hand is better than the lower hand.", translation: "Tangan di atas lebih baik daripada tangan di bawah." },
+                    { arabic: "أَخِي لَنْ تَنَالَ العِلْمَ إِلَّا بِسِتَّةٍ", english: "Brother, you will not attain knowledge except by six things.", translation: "Saudaraku, engkau tidak akan memperoleh ilmu kecuali dengan enam perkara." },
+                    { arabic: "ذَكَاءٌ وَحِرْصٌ وَاجْتِهَادٌ وَبُلْغَةٌ", english: "Intelligence, desire, strive, and sustenance.", translation: "Kecerdasan, semangat, bersungguh-sungguh, dan bekal." },
+                    { arabic: "وَصُحْبَةُ أُسْتَاذٍ وَطُوْلُ زَمَانٍ", english: "Companionship of a teacher and a long time.", translation: "Dan bersahabat dengan guru serta waktu yang panjang." },
+                    { arabic: "قِيْمَةُ المَرْءِ مَا يُحْسِنُهُ", english: "The value of a man is what he does well.", translation: "Nilai seseorang adalah apa yang bisa dia lakukan dengan baik." },
+                    { arabic: "العِلْمُ خَزَائِنُ وَمَفَاتِيْحُهَا السُؤَالُ", english: "Knowledge is treasuries and its keys are questions.", translation: "Ilmu itu gudang dan kuncinya adalah bertanya." },
+                    { arabic: "مَنْ لَمْ يَذُقْ ذُلَّ التَعَلُّمِ سَاعَةً", english: "He who does not taste the humility of learning for an hour...", translation: "Barang siapa belum merasakan susahnya menuntut ilmu sesaat..." },
+                    { arabic: "تَجَرَّعَ ذُلَّ الجَهْلِ طُوْلَ حَيَاتِهِ", english: "...will swallow the humility of ignorance for a lifetime.", translation: "...ia akan menelan hinanya kebodohan sepanjang hidupnya." },
+                    { arabic: "رَأْسُ الحِكْمَةِ مَخَافَةُ اللهِ", english: "The head of wisdom is the fear of Allah.", translation: "Pangkal hikmah adalah takut kepada Allah." },
+                    { arabic: "مَنْ تَأَنَّى نَالَ مَا تَمَنَّى", english: "He who is patient gets what he wishes.", translation: "Barang siapa berhati-hati niscaya mendapatkan apa yang dia cita-citakan." },
+                    { arabic: "مَا خَابَ مَنِ اسْتَخَارَ", english: "He who seeks guidance never fails.", translation: "Tidak akan kecewa orang yang meminta pilihan (kepada Allah)." }
+                ],
+                // ==========================================
+                // DATA SCHEDULE TERVERIFIKASI & DIBAKU (FULL TITLES)
                 // ==========================================
                 schedule: [
                     // --- HALAMAN 1: Doktor Manajemen Pendidikan Islam ---
@@ -332,25 +402,25 @@
                     { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 AS", sks: 3, smt: "1", matakuliah: "Studi Peradaban Islam", kelas: "B", dosen1: "Prof. Dr. H. Fadil, M.Ag.", dosen2: "Dr. H. Miftahul Huda, M.Ag.", ruang: "B 302" },
                     { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 AS", sks: 3, smt: "1", matakuliah: "Hukum Perkawinan Perbandingan", kelas: "B", dosen1: "Dr. H. Isroqunnajah, M.Ag.", dosen2: "Dr. H. Ahmad Izzuddin, M.H.I.", ruang: "B 302" },
                     { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Hukum Waris Perbandingan", kelas: "A", dosen1: "Dr. H. Zaenul Mahmudi, M.A.", dosen2: "Dr. H. Isroqunnajah, M.Ag.", ruang: "B 302" },
-                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Politik Hukum *", kelas: "A", dosen1: "Dr. H. Harun Al Rasid, SH., M.Hum", dosen2: "Dr. Musataklima, S.H.I., M.Si.", ruang: "B 302" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Politik Hukum *", kelas: "A", dosen1: "Dr. H. Harun Al Rasid, SH., M.Hum, CFE.", dosen2: "Dr. Musataklima, S.H.I., M.Si.", ruang: "B 302" },
                     { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Psikologi Keluarga *", kelas: "A", dosen1: "Prof. Dr. Hj. Mufidah Ch., M.Ag.", dosen2: "Dr. Nur Mahmudah, M.A.", ruang: "B 302" },
                     { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Mediasi dan Advokasi", kelas: "A", dosen1: "Dr. H. Musleh Herry, S.H., M.Hum.", dosen2: "Dr. Susianto, S.H., M.Hum., C.L.A.", ruang: "B 302" },
                     { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Sosiologi Hukum", kelas: "A", dosen1: "Prof. Dr. H. Saifullah, M.Hum.", dosen2: "Dr. Suud Fuadi, S.H.I, M.H.I.", ruang: "B 302" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "A", dosen1: "Prof. Dr. H. Sudirman, M.A.", dosen2: "Dr. H. Burhanuddin Susamto", ruang: "B 302" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "A", dosen1: "Prof. Dr. H. Sudirman, M.A.", dosen2: "Dr. H. Burhanuddin Susamto, M.Hum.", ruang: "B 302" },
                     { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Mediasi dan Advokasi", kelas: "B", dosen1: "Dr. H. Musleh Herry, S.H., M.Hum.", dosen2: "Dr. Susianto, S.H., M.Hum., C.L.A.", ruang: "B 302" },
                     { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Sosiologi Hukum", kelas: "B", dosen1: "Prof. Dr. H. Saifullah, M.Hum.", dosen2: "Dr. Mustafa Lutfi, SH., M.H.", ruang: "B 302" },
-                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "B", dosen1: "Dr. H. Burhanuddin Susamto", dosen2: "Prof. Dr. Hj. Khoirul Hidayah, M.H.", ruang: "B 302" },
+                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "B", dosen1: "Dr. H. Burhanuddin Susamto, M.Hum.", dosen2: "Prof. Dr. Hj. Khoirul Hidayah, M.H.", ruang: "B 302" },
                     { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Hukum Waris Perbandingan", kelas: "B", dosen1: "Dr. H. Zaenul Mahmudi, M.A.", dosen2: "Dr. H. Abd. Rouf, M.H.I.", ruang: "B 302" },
                     { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Politik Hukum *", kelas: "B", dosen1: "Dr. Mustafa Lutfi, SH., M.H.", dosen2: "Dr. Supriyadi, M.H.", ruang: "B 304" },
                     { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Psikologi Keluarga *", kelas: "B", dosen1: "Prof. Dr. Hj. Mufidah Ch., M.Ag.", dosen2: "Dr. Hj. Istiadah, M.A.", ruang: "B 304" },
                     { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Hukum Waris Perbandingan", kelas: "C", dosen1: "Dr. H. Zaenul Mahmudi, M.A.", dosen2: "Dr. H. Abd. Rouf, M.H.I.", ruang: "B 304" },
                     { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Mediasi dan Advokasi", kelas: "C", dosen1: "Prof. Dr. Hj. Erfaniah Zuhriah, M.H.", dosen2: "Dr. Jamilah, M.A.", ruang: "B 307" },
                     { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Sosiologi Hukum", kelas: "C", dosen1: "Prof. Dr. H. Saifullah, M.Hum.", dosen2: "Dr. Miftahus Sholehudin, M.H.I.", ruang: "B 304" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "C", dosen1: "Prof. Dr. H. Sudirman, M.A.", dosen2: "Dr. H. Burhanuddin Susamto", ruang: "B 304" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "C", dosen1: "Prof. Dr. H. Sudirman, M.A.", dosen2: "Dr. H. Burhanuddin Susamto, M.Hum.", ruang: "B 304" },
                     { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Hukum Waris Perbandingan", kelas: "D", dosen1: "Dr. H. Zaenul Mahmudi, M.A.", dosen2: "Dr. H. Abd. Rouf, M.H.I.", ruang: "B 306" },
                     { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Mediasi dan Advokasi", kelas: "D", dosen1: "Prof. Dr. Hj. Erfaniah Zuhriah, M.H.", dosen2: "Dr. Jamilah, M.A.", ruang: "B 307" },
                     { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Sosiologi Hukum", kelas: "D", dosen1: "Dr. Mustafa Lutfi, SH., M.H.", dosen2: "Dr. Miftahus Sholehudin, M.H.I.", ruang: "B 306" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "D", dosen1: "Prof. Dr. Hj. Khoirul Hidayah, M.H.", dosen2: "Dr. H. Burhanuddin Susamto", ruang: "B 306" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "2", matakuliah: "Metode Penelitian", kelas: "D", dosen1: "Prof. Dr. Hj. Khoirul Hidayah, M.H.", dosen2: "Dr. H. Burhanuddin Susamto, M.Hum.", ruang: "B 306" },
                     { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "Prof. Dr. Hj. Khoirul Hidayah, M.H.", dosen2: "Dr. Jamilah, M.A.", ruang: "B 302" },
                     { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "B", dosen1: "Prof. Dr. Hj. Khoirul Hidayah, M.H.", dosen2: "-", ruang: "B 302" },
                     { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 AS", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "C", dosen1: "Dr. Jamilah, M.A.", dosen2: "-", ruang: "B 302" },
@@ -375,8 +445,8 @@
                     { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 PGMI", sks: 3, smt: "3", matakuliah: "Bahan Ajar Tematik", kelas: "A", dosen1: "Dr. Agus Mukti Wibowo, M.Pd.", dosen2: "Dr. Luthfiya Fathi Pusposari, M.E.", ruang: "B 202" },
 
                     // --- HALAMAN 5: Doktor Hukum Keluarga Islam ---
-                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S3 HKI", sks: 3, smt: "1", matakuliah: "Filsafat Hukum", kelas: "A", dosen1: "Prof. Dr. H. Saifullah, M.Hum.", dosen2: "Dr. H. Harun Al Rasid, SH., M.Hum", ruang: "B 203" },
-                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S3 HKI", sks: 3, smt: "1", matakuliah: "Metode Penelitian Hukum", kelas: "A", dosen1: "Prof. Dr. H. Sudirman, M.A.", dosen2: "Dr. H. Burhanuddin Susamto", ruang: "B 203" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S3 HKI", sks: 3, smt: "1", matakuliah: "Filsafat Hukum", kelas: "A", dosen1: "Prof. Dr. H. Saifullah, M.Hum.", dosen2: "Dr. H. Harun Al Rasid, SH., M.Hum, CFE.", ruang: "B 203" },
+                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S3 HKI", sks: 3, smt: "1", matakuliah: "Metode Penelitian Hukum", kelas: "A", dosen1: "Prof. Dr. H. Sudirman, M.A.", dosen2: "Dr. H. Burhanuddin Susamto, M.Hum.", ruang: "B 203" },
                     { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S3 HKI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. Hj. Umi Sumbulah, M.Ag.", dosen2: "Dr. H. Fakhruddin, M.H.I.", ruang: "B 203" },
                     { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S3 HKI", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. Fadil, M.Ag.", dosen2: "Dr. H. Isroqunnajah, M.Ag.", ruang: "B 203" },
                     { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S3 HKI", sks: 3, smt: "1", matakuliah: "Teori Hukum", kelas: "A", dosen1: "Prof. Dr. Hj. Khoirul Hidayah, M.H.", dosen2: "Dr. Musataklima, S.H.I., M.Si.", ruang: "B 203" },
@@ -388,167 +458,180 @@
 
                     // --- HALAMAN 6-7: Magister Pendidikan Bahasa Arab (PBA) ---
                     { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "A", dosen1: "Dr. H. Helmi Syaifuddin, M.Fil.", dosen2: "Dr. Hj. Istiadah, M.A.", ruang: "A 303" },
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Studi Peradaban Islam", kelas: "A", dosen1: "Prof. Dr. Suliman H Suliman El Warfali", dosen2: "Prof. Dr. H. Wildana Wargadinata", ruang: "A 303" },
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Studi Peradaban Islam", kelas: "A", dosen1: "Prof. Dr. Suliman H Suliman El Warfali", dosen2: "Prof. Dr. H. Wildana Wargadinata, Lc. M.Ag.", ruang: "A 303" },
                     { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Semantik dan Leksikografi", kelas: "A", dosen1: "Dr. Nur Hasan, M.Ed.", dosen2: "Dr. Hj. Nur Hasaniyah, M.A.", ruang: "A 303" },
                     { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Kurikulum PBA", kelas: "A", dosen1: "Dr. H. Syuhadak, M.A.", dosen2: "Dr. H. Slamet Daroini, M.A.", ruang: "A 303" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. Faisal Mahmoud Adam Ibrahim", dosen2: "Dr. H. Zaed bin Smeer", ruang: "A 303" },
-                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Psiko-Sosio Linguistik", kelas: "A", dosen1: "Prof. Dr. H. Langgeng Budianto", dosen2: "Dr. Hj. Iffat Maimunah", ruang: "A 303" },
-                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Psiko-Sosio Linguistik", kelas: "B", dosen1: "Prof. Dr. Hj. Like Raskova Octaberlina", dosen2: "Dr. Laily Fitriani", ruang: "A 303" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "B", dosen1: "Prof. Dr. H. Munirul Abidin", dosen2: "Dr. H. Muhammad Hadi Masruri", ruang: "A 303" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. Faisal Mahmoud Adam Ibrahim, M.A.", dosen2: "Dr. H. Zaed bin Smeer, Lc. M.A.", ruang: "A 303" },
+                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Psiko-Sosio Linguistik", kelas: "A", dosen1: "Prof. Dr. H. Langgeng Budianto, M.Pd.", dosen2: "Dr. Hj. Iffat Maimunah, M.Pd.", ruang: "A 303" },
+                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Psiko-Sosio Linguistik", kelas: "B", dosen1: "Prof. Dr. Hj. Like Raskova Octaberlina, M.Ed.", dosen2: "Dr. Laily Fitriani, M.Pd.", ruang: "A 303" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "B", dosen1: "Prof. Dr. H. Munirul Abidin, M.Ag.", dosen2: "Dr. H. Muhammad Hadi Masruri, Lc., M.A.", ruang: "A 303" },
                     { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Studi Peradaban Islam", kelas: "B", dosen1: "Dr. H. Zulfi Mubarok, M.Ag.", dosen2: "Dr. Ahmad Kholil, M.Fil.I.", ruang: "A 303" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Semantik dan Leksikografi", kelas: "B", dosen1: "Dr. H. Halimi, M.Pd.", dosen2: "Dr. Abdul Muntaqim Al Anshory", ruang: "A 303" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Semantik dan Leksikografi", kelas: "B", dosen1: "Dr. H. Halimi, M.Pd.", dosen2: "Dr. Abdul Muntaqim Al Anshory, S.Hum., M.Pd.", ruang: "A 303" },
                     { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Kurikulum PBA", kelas: "B", dosen1: "Dr. H. Slamet Daroini, M.A.", dosen2: "Dr. H. Syuhadak, M.A.", ruang: "A 303" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "B", dosen1: "Prof. Dr. Bakri Mohamed Bakheit Ahmed", dosen2: "Dr. H. Zaed bin Smeer", ruang: "A 303" },
-                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "A", dosen1: "Prof. Dr. H. M. Abdul Hamid", dosen2: "Dr. H. Syaiful Mustofa", ruang: "A 303" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. Muhaiban", dosen2: "Dr. Abdul Wahab Rosyidi", ruang: "A 303" },
-                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "Dr. Mamluatu Solihah", dosen2: "Dr. Achmad Diny Hidayatullah", ruang: "A 303" },
-                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "A", dosen1: "Dr. H. Sutaman, M.A.", dosen2: "Dr. H. Dewi Chamidah", ruang: "A 303" },
-                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "A", dosen1: "Dr. H. Ridwan, S.Ag.", dosen2: "Dr. Hj. Zakiyah Arifah", ruang: "A 303" },
-                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media PBA", kelas: "A", dosen1: "Prof. Dr. Danial Hilmi", dosen2: "Dr. Hj. Umi Machmudah", ruang: "A 303" },
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media PBA", kelas: "B", dosen1: "Prof. Dr. Danial Hilmi", dosen2: "Dr. Hj. Umi Machmudah", ruang: "A 304" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "B", dosen1: "Prof. Dr. H. M. Abdul Hamid", dosen2: "Dr. H. Syaiful Mustofa", ruang: "A 304" },
-                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "B", dosen1: "Prof. Dr. Muhaiban", dosen2: "Dr. Abdul Wahab Rosyidi", ruang: "A 304" },
-                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "B", dosen1: "Prof. Dr. H. Abdul Aziz, S.Ag.", dosen2: "Dr. Hj. Mamluatul Hasanah", ruang: "A 304" },
-                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "B", dosen1: "Dr. H. Syuhadak, M.A.", dosen2: "Dr. Hj. Iffat Maimunah", ruang: "A 303" },
-                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "B", dosen1: "Prof. Dr. H. Abdul Malik Karim", dosen2: "Dr. Penny Respati Yurisa", ruang: "A 303" },
-                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "C", dosen1: "Prof. Dr. H. Bisri Mustofa", dosen2: "Dr. H. Nurhadi, M.A.", ruang: "A 304" },
-                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media PBA", kelas: "C", dosen1: "Prof. Dr. Danial Hilmi", dosen2: "Dr. Hj. Umi Machmudah", ruang: "A 304" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "C", dosen1: "Prof. Dr. H. Uril Bahruddin", dosen2: "Prof. Dr. H. Muh. Ainin", ruang: "A 304" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "C", dosen1: "Prof. Dr. Muassomah, M.Si.", dosen2: "Dr. Ushfiyaturrusuli", ruang: "A 304" },
-                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Seminar Proposal", kelas: "C", dosen1: "Dr. Mamluatu Solihah", dosen2: "Dr. Achmad Diny Hidayatullah", ruang: "A 304" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "C", dosen1: "Dr. H. Dewi Chamidah", dosen2: "Dr. H. Sutaman, M.A.", ruang: "A 304" },
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "D", dosen1: "Dr. H. Ach. Nashichuddin", dosen2: "Dr. Nur Qomari, M.Pd.I.", ruang: "A 304" },
-                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "D", dosen1: "Prof. Dr. H. Abdul Aziz, S.Ag.", dosen2: "Dr. Hj. Mamluatul Hasanah", ruang: "A 304" },
-                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "D", dosen1: "Dr. H. Ridwan, S.Ag.", dosen2: "Dr. Hj. Zakiyah Arifah", ruang: "A 304" },
-                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media PBA", kelas: "D", dosen1: "Dr. H. Miftahul Huda, M.Ag.", dosen2: "Dr. Abdul Muntaqim Al Anshory", ruang: "A 304" },
-                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "D", dosen1: "Prof. Dr. H. Uril Bahruddin", dosen2: "Prof. Dr. H. M. Samsul Ulum", ruang: "A 304" },
-                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "D", dosen1: "Dr. Abdul Wahab Rosyidi", dosen2: "Dr. H. Ahmad Mubaliqh", ruang: "A 304" },
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "E", dosen1: "Prof. Dr. Muassomah, M.Si.", dosen2: "Dr. H. Ahmad Mubaliqh", ruang: "A 305" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "E", dosen1: "Prof. Dr. H. Abdul Aziz, S.Ag.", dosen2: "Dr. Hj. Mamluatul Hasanah", ruang: "A 305" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "E", dosen1: "Dr. H. Ach. Nashichuddin", dosen2: "Dr. Nur Qomari, M.Pd.I.", ruang: "A 304" },
-                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "E", dosen1: "Prof. Dr. H. Bisri Mustofa", dosen2: "Dr. H. Nurhadi, M.A.", ruang: "A 304" },
-                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media PBA", kelas: "E", dosen1: "Prof. Dr. H. R. Taufiqurahman", dosen2: "Dr. H. Miftahul Huda, M.Ag.", ruang: "A 304" },
-                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "E", dosen1: "Prof. Dr. H. Muh. Ainin", dosen2: "Prof. Dr. H. M. Samsul Ulum", ruang: "A 304" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "B", dosen1: "Prof. Dr. Bakri Mohamed Bakheit Ahmed", dosen2: "Dr. H. Zaed bin Smeer, Lc. M.A.", ruang: "A 303" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "A", dosen1: "Prof. Dr. H. M. Abdul Hamid, M.A.", dosen2: "Dr. H. Syaiful Mustofa, M.Pd., M.A.", ruang: "A 303" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. Muhaiban", dosen2: "Dr. Abdul Wahab Rosyidi, M.Pd.", ruang: "A 303" },
+                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "Dr. Mamluatu Solihah, M.Pd.", dosen2: "Dr. Achmad Diny Hidayatullah, S.H., M.Pd.", ruang: "A 303" },
+                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "A", dosen1: "Dr. H. Sutaman, M.A.", dosen2: "Dr. H. Dewi Chamidah, M.Pd.", ruang: "A 303" },
+                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "A", dosen1: "Dr. H. Ridwan, S.Ag., M.Pd.I.", dosen2: "Dr. Hj. Zakiyah Arifah, M.Pd.I.", ruang: "A 303" },
+                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media Pendidikan PBA", kelas: "A", dosen1: "Prof. Dr. Danial Hilmi, M.Pd.", dosen2: "Dr. Hj. Umi Machmudah, M.Pd.", ruang: "A 303" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media Pendidikan PBA", kelas: "B", dosen1: "Prof. Dr. Danial Hilmi, M.Pd.", dosen2: "Dr. Hj. Umi Machmudah, M.Pd.", ruang: "A 304" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "B", dosen1: "Prof. Dr. H. M. Abdul Hamid, M.A.", dosen2: "Dr. H. Syaiful Mustofa, M.Pd., M.A.", ruang: "A 304" },
+                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "B", dosen1: "Prof. Dr. Muhaiban", dosen2: "Dr. Abdul Wahab Rosyidi, M.Pd.", ruang: "A 304" },
+                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "B", dosen1: "Prof. Dr. H. Abdul Aziz, S.Ag., M.Pd.", dosen2: "Dr. Hj. Mamluatul Hasanah, M.Pd.", ruang: "A 304" },
+                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "B", dosen1: "Dr. H. Syuhadak, M.A.", dosen2: "Dr. Hj. Iffat Maimunah, M.Pd.", ruang: "A 303" },
+                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "B", dosen1: "Prof. Dr. H. Abdul Malik Karim, M.Pd.", dosen2: "Dr. Penny Respati Yurisa, M.Pd.", ruang: "A 303" },
+                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "C", dosen1: "Prof. Dr. H. Bisri Mustofa, M.Pd.I.", dosen2: "Dr. H. Nurhadi, M.A.", ruang: "A 304" },
+                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media Pendidikan PBA", kelas: "C", dosen1: "Prof. Dr. Danial Hilmi, M.Pd.", dosen2: "Dr. Hj. Umi Machmudah, M.Pd.", ruang: "A 304" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "C", dosen1: "Prof. Dr. H. Uril Bahruddin, M.A.", dosen2: "Prof. Dr. H. Muh. Ainin, M.Pd.", ruang: "A 304" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "C", dosen1: "Prof. Dr. Muassomah, M.Si., M.Pd.", dosen2: "Dr. Ushfiyaturrusuli, M.Pd.", ruang: "A 304" },
+                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Seminar Proposal", kelas: "C", dosen1: "Dr. Mamluatu Solihah, M.Pd.", dosen2: "Dr. Achmad Diny Hidayatullah, S.H., M.Pd.", ruang: "A 304" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "C", dosen1: "Dr. H. Dewi Chamidah, M.Pd.", dosen2: "Dr. H. Sutaman, M.A.", ruang: "A 304" },
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "D", dosen1: "Dr. H. Ach. Nashichuddin, M.A.", dosen2: "Dr. Nur Qomari, M.Pd.I.", ruang: "A 304" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "D", dosen1: "Prof. Dr. H. Abdul Aziz, S.Ag., M.Pd.", dosen2: "Dr. Hj. Mamluatul Hasanah, M.Pd.", ruang: "A 304" },
+                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "D", dosen1: "Dr. H. Ridwan, S.Ag., M.Pd.I.", dosen2: "Dr. Hj. Zakiyah Arifah, M.Pd.I.", ruang: "A 304" },
+                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media Pendidikan PBA", kelas: "D", dosen1: "Dr. H. Miftahul Huda, M.Ag.", dosen2: "Dr. Abdul Muntaqim Al Anshory, S.Hum., M.Pd.", ruang: "A 304" },
+                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "D", dosen1: "Prof. Dr. H. Uril Bahruddin, M.A.", dosen2: "Prof. Dr. H. M. Samsul Ulum, M.A.", ruang: "A 304" },
+                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "D", dosen1: "Dr. Abdul Wahab Rosyidi, M.Pd.", dosen2: "Dr. H. Ahmad Mubaliqh, M.Ag.", ruang: "A 304" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Bahan Ajar Bahasa Arab", kelas: "E", dosen1: "Prof. Dr. Muassomah, M.Si., M.Pd.", dosen2: "Dr. H. Ahmad Mubaligh, M.Ag.", ruang: "A 305" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Pengembangan Evaluasi PBA", kelas: "E", dosen1: "Prof. Dr. H. Abdul Aziz, S.Ag., M.Pd.", dosen2: "Dr. Hj. Mamluatul Hasanah, M.Pd.", ruang: "A 305" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 2, smt: "2", matakuliah: "Seminar Proposal", kelas: "E", dosen1: "Dr. H. Ach. Nashichuddin, M.A.", dosen2: "Dr. Nur Qomari, M.Pd.I.", ruang: "A 304" },
+                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Manajemen Program PBA", kelas: "E", dosen1: "Prof. Dr. H. Bisri Mustofa, M.Pd.I.", dosen2: "Dr. H. Nurhadi, M.A.", ruang: "A 304" },
+                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Media Pendidikan PBA", kelas: "E", dosen1: "Prof. Dr. H. R. Taufiqurahman, M.Pd.", dosen2: "Dr. H. Miftahul Huda, M.Ag.", ruang: "A 304" },
+                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "E", dosen1: "Prof. Dr. H. Muh. Ainin, M.Pd.", dosen2: "Prof. Dr. H. M. Samsul Ulum, M.A.", ruang: "A 304" },
 
                     // --- HALAMAN 8: Doktor Pendidikan Bahasa Arab ---
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Filsafat Bahasa dan Logika", kelas: "A", dosen1: "Prof. Dr. H. D. Hidayat", dosen2: "Dr. H. Sutaman, M.A.", ruang: "B 203" },
-                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Ilmu Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. H. M. Abdul Hamid", dosen2: "Prof. Dr. Faisal Mahmoud Adam Ibrahim", ruang: "B 203" },
-                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Dr. H. Nasrullah, M.Th.I.", dosen2: "Prof. Dr. H. M. Fauzan Zenrif", ruang: "B 202" },
-                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Zainuddin", dosen2: "Prof. Dr. Hj. Umi Sumbulah", ruang: "B 202" },
-                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Manajemen Kurikulum PBA", kelas: "A", dosen1: "Prof. Dr. H. Nur Ali, M.Pd.", dosen2: "Dr. H. Syuhadak, M.A.", ruang: "B 202" },
-                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Filsafat Bahasa dan Logika", kelas: "B", dosen1: "Dr. H. Sutaman, M.A.", dosen2: "Prof. Dr. H. D. Hidayat", ruang: "B 203" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "B", dosen1: "Dr. H. Zaed bin Smeer", dosen2: "Prof. Dr. Bakri Mohamed Bakheit Ahmed", ruang: "B 203" },
-                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Ilmu Bahasa Arab", kelas: "B", dosen1: "Prof. Dr. H. M. Samsul Ulum", dosen2: "Prof. Dr. H. Abdul Aziz, S.Ag.", ruang: "B 203" },
-                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "B", dosen1: "Prof. Dr. H. Ahmad Barizi", dosen2: "Prof. Dr. H. M. Lutfi Mustofa", ruang: "B 203" },
-                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Manajemen Kurikulum PBA", kelas: "B", dosen1: "Prof. Dr. H. R. Taufiqurahman", dosen2: "Prof. Dr. H. Bisri Mustofa", ruang: "B 203" },
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "IT Pendidikan Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. Danial Hilmi", dosen2: "Dr. Hj. Umi Machmudah", ruang: "B 203" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "Isu Kontemporer PBA", kelas: "A", dosen1: "Prof. Dr. H. Wildana Wargadinata", dosen2: "Dr. H. Halimi, M.Pd.", ruang: "B 203" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "A", dosen1: "Prof. Dr. H. Mudjia Rahardjo", dosen2: "Dr. Hj. Mamluatul Hasanah", ruang: "B 203" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "Linguistik Terapan", kelas: "A", dosen1: "Prof. Dr. H. Uril Bahruddin", dosen2: "Prof. Dr. Muassomah, M.Si.", ruang: "B 203" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Filsafat Bahasa dan Logika", kelas: "A", dosen1: "Prof. Dr. H. D. Hidayat, M.A.", dosen2: "Dr. H. Sutaman, M.A.", ruang: "B 203" },
+                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Ilmu Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. H. M. Abdul Hamid, M.A.", dosen2: "Prof. Dr. Faisal Mahmoud Adam Ibrahim, M.A.", ruang: "B 203" },
+                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Dr. H. Nasrullah, M.Th.I.", dosen2: "Prof. Dr. H. M. Fauzan Zenrif, M.Ag.", ruang: "B 202" },
+                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Zainuddin, M.A.", dosen2: "Prof. Dr. Hj. Umi Sumbulah, M.Ag.", ruang: "B 202" },
+                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Manajemen Kurikulum Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. H. Nur Ali, M.Pd.", dosen2: "Dr. H. Syuhadak, M.A.", ruang: "B 202" },
+                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Filsafat Bahasa dan Logika", kelas: "B", dosen1: "Dr. H. Sutaman, M.A.", dosen2: "Prof. Dr. H. D. Hidayat, M.A.", ruang: "B 203" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "B", dosen1: "Dr. H. Zaed bin Smeer, Lc. M.A.", dosen2: "Prof. Dr. Bakri Mohamed Bakheit Ahmed", ruang: "B 203" },
+                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Ilmu Bahasa Arab", kelas: "B", dosen1: "Prof. Dr. H. M. Samsul Ulum, M.A.", dosen2: "Prof. Dr. H. Abdul Aziz, S.Ag., M.Pd.", ruang: "B 203" },
+                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "B", dosen1: "Prof. Dr. H. Ahmad Barizi, M.A.", dosen2: "Prof. Dr. H. M. Lutfi Mustofa, M.Ag.", ruang: "B 203" },
+                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S3 PBA", sks: 3, smt: "1", matakuliah: "Manajemen Kurikulum Bahasa Arab", kelas: "B", dosen1: "Prof. Dr. H. R. Taufiqurahman, M.Pd.", dosen2: "Prof. Dr. H. Bisri Mustofa, M.Pd.I.", ruang: "B 203" },
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "Teknologi Informasi Ti Pendidikan Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. Danial Hilmi, M.Pd.", dosen2: "Dr. Hj. Umi Machmudah, M.Pd.", ruang: "B 203" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "Isu-Isu Kontemporer Dalam Penelitian dan Pendidikan Bahasa Arab", kelas: "A", dosen1: "Prof. Dr. H. Wildana Wargadinata, Lc. M.Ag.", dosen2: "Dr. H. Halimi, M.Pd.", ruang: "B 203" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "Metode Penelitian PBA", kelas: "A", dosen1: "Prof. Dr. H. Mudjia Rahardjo, M.Si.", dosen2: "Dr. Hj. Mamluatul Hasanah, M.Pd.", ruang: "B 203" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S3 PBA", sks: 3, smt: "2", matakuliah: "Linguistik Terapan", kelas: "A", dosen1: "Prof. Dr. H. Uril Bahruddin, M.A.", dosen2: "Prof. Dr. Muassomah, M.Si., M.Pd.", ruang: "B 203" },
 
                     // --- HALAMAN 9: Doktor Pendidikan Agama Islam ---
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Kebijakan dan Politik PAI", kelas: "A", dosen1: "Prof. Dr. Hj. Sutiah, M.Pd.", dosen2: "Prof. Dr. H. Muhammad Walid", ruang: "B 306" },
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Psikologi Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh", dosen2: "Prof. Dr. Rifa Hidayah", ruang: "B 202" },
-                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. Roibin, M.H.I.", dosen2: "Drs. H. Basri Zain, M.A.", ruang: "B 202" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Filsafat Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. Abd. Haris, M.Ag.", dosen2: "Prof. Dr. H. Ahmad Barizi", ruang: "B 202" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Studi Al-Qur'an dan Hadith", kelas: "A", dosen1: "Prof. Dr. Hj. Umi Sumbulah", dosen2: "Prof. H. Aunur Rofiq, Lc.", ruang: "B 202" },
-                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "PAI di Sekolah dan PT", kelas: "A", dosen1: "Prof. H. Triyo Supriyatno", dosen2: "Dr. H. Ahmad Fatah Yasin", ruang: "B 202" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "PAI di Madrasah/Pesantren", kelas: "A", dosen1: "Prof. Dr. H. Moh. Padil", dosen2: "Dr. H. M. Mujab, M.Th.", ruang: "B 202" },
-                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "PAI, Moderasi dan Gender", kelas: "A", dosen1: "Prof. Dr. H. Agus Maimun", dosen2: "Dr. Jamilah, M.A.", ruang: "B 202" },
-                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "Sosiologi Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Zainuddin", dosen2: "Dr. H. M. Samsul Hady", ruang: "B 202" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "Pembaharuan Kurikulum PAI", kelas: "A", dosen1: "Prof. Dr. H. Nur Ali, M.Pd.", dosen2: "Prof. Dr. Marno, M.Ag.", ruang: "B 202" },
-                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "Metodologi Penelitian PAI", kelas: "A", dosen1: "Prof. Dr. H. Mudjia Rahardjo", dosen2: "Prof. Dr. H. Wahidmurni", ruang: "B 202" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Kebijakan dan Politik PAI di Indonesia", kelas: "A", dosen1: "Prof. Dr. Hj. Sutiah, M.Pd.", dosen2: "Prof. Dr. H. Muhammad Walid, M.Ag.", ruang: "B 306" },
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Psikologi Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh, M.Ag.", dosen2: "Prof. Dr. Rifa Hidayah, S.Ag, S.Psi, M.Si", ruang: "B 202" },
+                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. Roibin, M.H.I.", dosen2: "Drs. H. Basri Zain, M.A. Ph.D.", ruang: "B 202" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Filsafat Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. Abd. Haris, M.Ag.", dosen2: "Prof. Dr. H. Ahmad Barizi, M.A.", ruang: "B 202" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S3 PAI", sks: 3, smt: "1", matakuliah: "Studi Al-Qur'an dan Hadith", kelas: "A", dosen1: "Prof. Dr. Hj. Umi Sumbulah, M.Ag.", dosen2: "Prof. H. Aunur Rofiq, Lc. M.Ag. Ph.D.", ruang: "B 202" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "PAI di Sekolah dan Perguruan Tinggi", kelas: "A", dosen1: "Prof. H. Triyo Supriyatno, M.Ag. Ph.D.", dosen2: "Dr. H. Ahmad Fatah Yasin, M.Ag.", ruang: "B 202" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "PAI di Madrasah dan Pesantren", kelas: "A", dosen1: "Prof. Dr. H. Moh. Padil, M.Pd.I.", dosen2: "Dr. H. M. Mujab, M.Th.", ruang: "B 202" },
+                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "PAI, Moderasi Beragama dan Gender", kelas: "A", dosen1: "Prof. Dr. H. Agus Maimun, M.Pd.", dosen2: "Dr. Jamilah, M.A.", ruang: "B 202" },
+                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "Sosiologi Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Zainuddin, M.A.", dosen2: "Dr. H. M. Samsul Hady, M.Ag.", ruang: "B 202" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "Pembaharuan Kurikulum dan Model Pembelajaran PAI", kelas: "A", dosen1: "Prof. Dr. H. Nur Ali, M.Pd.", dosen2: "Prof. Dr. Marno, M.Ag.", ruang: "B 202" },
+                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S3 PAI", sks: 3, smt: "2", matakuliah: "Metodologi Penelitian PAI-BSI", kelas: "A", dosen1: "Prof. Dr. H. Mudjia Rahardjo, M.Si.", dosen2: "Prof. Dr. H. Wahidmurni, M.Pd.", ruang: "B 202" },
 
                     // --- HALAMAN 10: Doktor Ekonomi Syariah ---
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Statistika Lanjutan", kelas: "A", dosen1: "Eko Suprayitno, Ph.D.", dosen2: "Dr. Nihayatu Aslamatis Solekah", ruang: "A 307" },
-                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Fauzan Zenrif", dosen2: "Dr. Khusnudin, M.Si.", ruang: "A 306" },
-                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. Hj. Ilfi Nurdiana", dosen2: "Prof. H. Aunur Rofiq, Lc.", ruang: "A 306" },
-                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Ushul Fiqh Ekonomi Islam", kelas: "A", dosen1: "Dr. H. Ahmad Djalaluddin", dosen2: "Dr. H. Misbahul Munir", ruang: "A 306" },
-                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Ekonomi Islam Multi Paradigma", kelas: "A", dosen1: "Prof. Dr. H. Nur Asnawi", dosen2: "Dr. Umrotul Khasanah", ruang: "A 306" },
-                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian", kelas: "A", dosen1: "Prof. Dr. H. Siswanto, SE.", dosen2: "Prof. H. Slamet, M.M.", ruang: "A 306" },
-                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Digital Syariah", kelas: "A", dosen1: "Prof. Dr. H. Salim Al-Idrus", dosen2: "Dr. Yayuk Sri Rahayu", ruang: "A 307" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Keuangan Sosial Islam", kelas: "A", dosen1: "Prof. Dr. Said Abdelaal Abdelrahman", dosen2: "Dr. H. Ahmad Djalaluddin", ruang: "A 307" },
-                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Manajemen Industri Halal", kelas: "A", dosen1: "Dr. Umrotul Khasanah", dosen2: "Dr. H. Fauzan al-Mansyur", ruang: "A 307" },
-                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Seminar Disertasi", kelas: "A", dosen1: "Prof. H. Slamet, M.M.", dosen2: "Dr. Indah Yuliana", ruang: "A 307" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Keuangan Syariah", kelas: "A", dosen1: "Dr. Kholilah, MSA.", dosen2: "Dr. Muhammad Sulhan, SE.", ruang: "A 307" },
-                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Riset Kontemporer", kelas: "A", dosen1: "Prof. Dr. H. Nur Asnawi", dosen2: "Dr. Vivin Maharani", ruang: "A 307" },
-                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Pembangunan Madani", kelas: "A", dosen1: "Prof. Dr. H. Siswanto, SE.", dosen2: "Dr. H. Misbahul Munir", ruang: "A 307" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Statistika dan Ekonometrika Lanjutan", kelas: "A", dosen1: "Eko Suprayitno, Ph.D.", dosen2: "Dr. Nihayatu Aslamatis Solekah, S.E.", ruang: "A 307" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Fauzan Zenrif, M.Ag.", dosen2: "Dr. Khusnudin, M.Si.", ruang: "A 306" },
+                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. Hj. Ilfi Nurdiana, M.Si.", dosen2: "Prof. H. Aunur Rofiq, Lc. M.Ag. Ph.D.", ruang: "A 306" },
+                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Ushul Fiqih Ekonomi Islam dan Maqashid Syariah", kelas: "A", dosen1: "Dr. H. Ahmad Djalaluddin, Lc. M.A.", dosen2: "Dr. H. Misbahul Munir", ruang: "A 306" },
+                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Ekonomi Islam Dalam Multi Paradigma", kelas: "A", dosen1: "Prof. Dr. H. Nur Asnawi, M.Ag.", dosen2: "Dr. Umrotul Khasanah, M.Si.", ruang: "A 306" },
+                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S3 ES", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian", kelas: "A", dosen1: "Prof. Dr. H. Siswanto, SE., M.Si.", dosen2: "Prof. H. Slamet, M.M., Ph.D.", ruang: "A 306" },
+                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Digital dan Bisnis Syariah", kelas: "A", dosen1: "Prof. Dr. H. Salim Al-Idrus, M.M.", dosen2: "Dr. Yayuk Sri Rahayu, M.M.", ruang: "A 307" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Keuangan Sosial Islam", kelas: "A", dosen1: "Prof. Dr. Said Abdelaal Abdelrahman Emam", dosen2: "Dr. H. Ahmad Djalaluddin, Lc. M.A.", ruang: "A 307" },
+                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Manajemen Industri Halal", kelas: "A", dosen1: "Dr. Umrotul Khasanah, M.Si.", dosen2: "Dr. H. Fauzan al-Mansyur", ruang: "A 307" },
+                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Seminar Proposal Disertasi", kelas: "A", dosen1: "Prof. H. Slamet, M.M., Ph.D.", dosen2: "Dr. Indah Yuliana, M.M.", ruang: "A 307" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Keuangan Syariah", kelas: "A", dosen1: "Dr. Kholilah, MSA.", dosen2: "Dr. Muhammad Sulhan, SE, M.M.", ruang: "A 307" },
+                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Riset Kontemporer", kelas: "A", dosen1: "Prof. Dr. H. Nur Asnawi, M.Ag.", dosen2: "Dr. Vivin Maharani", ruang: "A 307" },
+                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S3 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Pembangunan Masyarakat Madani", kelas: "A", dosen1: "Prof. Dr. H. Siswanto, SE., M.Si.", dosen2: "Dr. H. Misbahul Munir", ruang: "A 307" },
 
                     // --- HALAMAN 11: Doktor Studi Islam ---
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. Hj. Umi Sumbulah", dosen2: "Dr. Muhammad, Lc.", ruang: "B 205" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian", kelas: "A", dosen1: "Prof. Dr. H. Mudjia Rahardjo", dosen2: "Prof. Dr. H. Agus Maimun", ruang: "B 205" },
-                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Lutfi Mustofa", dosen2: "-", ruang: "B 205" },
-                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh", dosen2: "Dr. H. Helmi Syaifuddin", ruang: "B 205" },
-                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Agama dan Teori Sosial", kelas: "A", dosen1: "Prof. Dr. H. Roibin, M.H.I.", dosen2: "Prof. Dr. H. Ahmad Barizi", ruang: "B 205" },
-                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Islam dan Moderasi", kelas: "A", dosen1: "Prof. Dr. Hj. Sulalah, M.Ag.", dosen2: "Dr. H. Ahmad Izzuddin", ruang: "B 205" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Institusi-Institusi Islam", kelas: "A", dosen1: "Prof. Dr. H. Nursyam, M.Si.", dosen2: "Dr. H. Isroqunnajah", ruang: "B 205" },
-                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Pemikiran Islam Indonesia", kelas: "A", dosen1: "Prof. Dr. H. Fadil, M.Ag.", dosen2: "Dr. H. Zaenul Mahmudi", ruang: "B 205" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. Hj. Umi Sumbulah, M.Ag.", dosen2: "Dr. Muhammad, Lc., M.Th.I.", ruang: "B 205" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian", kelas: "A", dosen1: "Prof. Dr. H. Mudjia Rahardjo, M.Si.", dosen2: "Prof. Dr. H. Agus Maimun, M.Pd.", ruang: "B 205" },
+                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Lutfi Mustofa, M.Ag.", dosen2: "-", ruang: "B 205" },
+                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh, M.Ag.", dosen2: "Dr. H. Helmi Syaifuddin, M.Fil.", ruang: "B 205" },
+                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Agama dan Teori-teori Sosial", kelas: "A", dosen1: "Prof. Dr. H. Roibin, M.H.I.", dosen2: "Prof. Dr. H. Ahmad Barizi, M.A.", ruang: "B 205" },
+                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Islam dan Moderasi Beragama", kelas: "A", dosen1: "Prof. Dr. Hj. Sulalah, M.Ag.", dosen2: "Dr. H. Ahmad Izzuddin, M.H.I.", ruang: "B 205" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Institusi-Institusi Islam", kelas: "A", dosen1: "Prof. Dr. H. Nursyam, M.Si.", dosen2: "Dr. H. Isroqunnajah, M.Ag.", ruang: "B 205" },
+                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S3 SI", sks: 3, smt: "2", matakuliah: "Analisis Kritis Sejarah Pemikiran Islam Indonesia", kelas: "A", dosen1: "Prof. Dr. H. Fadil, M.Ag.", dosen2: "Dr. H. Zaenul Mahmudi, M.A.", ruang: "B 205" },
 
                     // --- HALAMAN 12: Magister MPI ---
-                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Strategik Pendidikan Islam", kelas: "A", dosen1: "Dr. Hj. Samsul Susilawati", dosen2: "-", ruang: "B 207" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "SDM & Supervisi Pendidikan", kelas: "A", dosen1: "Dr. H. Ahmad Fatah Yasin", dosen2: "Dr. Indah Aminatus Zuhriyah", ruang: "B 207" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian Tesis", kelas: "A", dosen1: "Prof. Dr. H. Munirul Abidin", dosen2: "-", ruang: "B 207" },
-                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "H. Mokhammad Yahya, Ph.D.", dosen2: "Dr. H. Nasrullah", ruang: "B 207" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu (Integrasi)", kelas: "A", dosen1: "Prof. Dr. H. Ahmad Barizi", dosen2: "-", ruang: "B 207" },
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Manajemen Matrikulasi", kelas: "B", dosen1: "Dr. H. Nurul Yaqien, S.Pd.I", dosen2: "Dr. Hj. Devi Pramitha", ruang: "B 301" },
-                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "SDM & Supervisi Pendidikan", kelas: "B", dosen1: "Dr. H. Baharuddin, M.Pd.I.", dosen2: "Dr. Indah Aminatus Zuhriyah", ruang: "B 207" },
-                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Pendidikan Islam Matrikulasi", kelas: "B", dosen1: "Dr. Muh. Hambali, M.Ag.", dosen2: "Dr. Hj. Nimatuz Zuhroh", ruang: "B 207" },
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kepemimpinan Organisasi", kelas: "A", dosen1: "Prof. Dr. H. Imam Suprayogo", dosen2: "Dr. H. Ali Nasith", ruang: "B 207" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kurikulum & Pembelajaran", kelas: "A", dosen1: "Prof. Dr. H. Agus Maimun", dosen2: "Prof. Dr. Esa Nurwahyuni", ruang: "B 301" },
-                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kewirausahaan & Pembiayaan", kelas: "A", dosen1: "Dr. H. Mulyono, M.Ag.", dosen2: "Dr. Dwi Sulistiani", ruang: "B 301" },
-                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Analisis Kebijakan Pendidikan", kelas: "A", dosen1: "Prof. Dr. Hj. Sutiah, M.Pd.", dosen2: "Dr. Abdul Aziz, M.Ed.", ruang: "B 301" },
-                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Studi Peradaban Islam", kelas: "A", dosen1: "Prof. Dr. Yusuf Hanafi", dosen2: "Dr. H. Muhammad Hadi Masruri", ruang: "B 301" },
-                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Mutu Satuan", kelas: "A", dosen1: "Prof. Dr. M. Fahim Tharaba", dosen2: "-", ruang: "B 301" },
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Mutu Satuan", kelas: "B", dosen1: "Prof. Dr. H. Abdul Malik Karim", dosen2: "Prof. Dr. M. Fahim Tharaba", ruang: "B 301" },
-                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kewirausahaan & Pembiayaan", kelas: "B", dosen1: "Dr. H. Mulyono, M.Ag.", dosen2: "Dr. Alfiana Yuli Efiyanti", ruang: "B 301" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kepemimpinan Organisasi", kelas: "B", dosen1: "Prof. Dr. H. Muhammad Walid", dosen2: "Prof. Dr. Marno, M.Ag.", ruang: "B 207" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kurikulum & Pembelajaran", kelas: "B", dosen1: "Prof. Dr. H. Nur Ali, M.Pd.", dosen2: "Prof. Dr. H. Abdul Basith", ruang: "B 301" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Analisis Kebijakan Pendidikan", kelas: "B", dosen1: "Prof. Dr. H. Moh. Padil", dosen2: "Dr. Abdul Aziz, M.Ed.", ruang: "B 301" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Studi Peradaban Islam", kelas: "B", dosen1: "Prof. Dr. H. Abd. Haris, M.Ag.", dosen2: "Dr. H. Ahmad Sholeh", ruang: "B 301" },
-                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Manajemen Hubungan Masyarakat", kelas: "A", dosen1: "Dr. H. Muhammad Amin Nur", dosen2: "-", ruang: "B 301" },
-                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Sistem Informasi Manajemen", kelas: "A", dosen1: "Prof. Dr. H. Sugeng Listyo Prabowo", dosen2: "-", ruang: "B 301" },
-                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "Prof. Dr. H. Moh. Padil", dosen2: "Prof. Dr. M. Fahim Tharaba", ruang: "B 301" },
-                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Manajemen Hubungan Masyarakat", kelas: "B", dosen1: "Dr. H. Muhammad Amin Nur", dosen2: "Dr. Muh. Hambali, M.Ag.", ruang: "B 301" },
+                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Perencanaan Strategik Pendidikan Islam", kelas: "A", dosen1: "Dr. Hj. Samsul Susilawati, M.Pd.", dosen2: "-", ruang: "B 207" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Manajemen SDM dan Supervisi Pendidikan Islam", kelas: "A", dosen1: "Dr. H. Ahmad Fatah Yasin, M.Ag.", dosen2: "Dr. Indah Aminatus Zuhriyah, M.Pd.", ruang: "B 207" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian Tesis", kelas: "A", dosen1: "Prof. Dr. H. Munirul Abidin, M.Ag.", dosen2: "-", ruang: "B 207" },
+                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "H. Mokhammad Yahya, Ph.D.", dosen2: "Dr. H. Nasrullah, M.Th.I.", ruang: "B 207" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu (Filsafat Integrasi Islam dan Sains)", kelas: "A", dosen1: "Prof. Dr. H. Ahmad Barizi, M.A.", dosen2: "-", ruang: "B 207" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Dasar-Dasar Manajemen Matrikulasi", kelas: "B", dosen1: "Dr. H. Nurul Yaqien, S.Pd.I, M.Pd.", dosen2: "Dr. Hj. Devi Pramitha, M.Pd.I.", ruang: "B 301" },
+                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Manajemen SDM dan Supervisi Pendidikan Islam", kelas: "B", dosen1: "Prof. Dr. H. Baharuddin, M.Pd.I.", dosen2: "Dr. Indah Aminatus Zuhriyah, M.Pd.", ruang: "B 207" },
+                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Dasar-Dasar Pendidikan Islam Matrikulasi", kelas: "B", dosen1: "Dr. Muh. Hambali, M.Ag.", dosen2: "Dr. Hj. Nimatuz Zuhroh, M.Si.", ruang: "B 207" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian Tesis", kelas: "B", dosen1: "Prof. Dr. H. Wahidmurni, M.Pd.", dosen2: "-", ruang: "B 207" },
+                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Perencanaan Strategik Pendidikan Islam", kelas: "B", dosen1: "Dr. H. Muhammad Inam Esha, M.A.", dosen2: "Dr. Alfin Mustikawan, M.Pd.", ruang: "B 207" },
+                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "B", dosen1: "Prof. Dr. Hj. Tutik Hamidah, M.Ag.", dosen2: "Ali Hamdan, Lc. M.A. Ph.D.", ruang: "B 207" },
+                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu (Filsafat Integrasi Islam dan Sains)", kelas: "B", dosen1: "Prof. Dr. H. Abdul Malik Karim, M.Pd.", dosen2: "-", ruang: "B 207" },
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kepemimpinan dan Perilaku Organisasi Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. Imam Suprayogo", dosen2: "Dr. H. Ali Nasith, M.Si.", ruang: "B 207" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Kurikulum dan Pembelajaran", kelas: "A", dosen1: "Prof. Dr. H. Agus Maimun, M.Pd.", dosen2: "Prof. Dr. Esa Nurwahyuni, M.Pd.", ruang: "B 301" },
+                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Kewirausahaan dan Pembiayaan Pendidikan Islam", kelas: "A", dosen1: "Dr. H. Mulyono, M.Ag.", dosen2: "Dr. Dwi Sulistiani, M.S.A.", ruang: "B 301" },
+                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Analisis Kebijakan Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. Hj. Sutiah, M.Pd.", dosen2: "Dr. Abdul Aziz, M.Ed.", ruang: "B 301" },
+                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Studi Peradaban Islam", kelas: "A", dosen1: "Prof. Dr. Yusuf Hanafi, M.Ag.", dosen2: "Dr. H. Muhammad Hadi Masruri, Lc., M.A.", ruang: "B 301" },
+                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Mutu Satuan Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. M. Fahim Tharaba, M.Pd.", dosen2: "-", ruang: "B 301" },
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Mutu Satuan Pendidikan Islam", kelas: "B", dosen1: "Prof. Dr. H. Abdul Malik Karim, M.Pd.", dosen2: "Prof. Dr. M. Fahim Tharaba, M.Pd.", ruang: "B 301" },
+                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Kewirausahaan dan Pembiayaan Pendidikan", kelas: "B", dosen1: "Dr. H. Mulyono, M.Ag.", dosen2: "Dr. Alfiana Yuli Efiyanti, M.A.", ruang: "B 301" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Kepemimpinan dan Perilaku Organisasi Pendidikan Islam", kelas: "B", dosen1: "Prof. Dr. H. Muhammad Walid, M.Ag.", dosen2: "Prof. Dr. Marno, M.Ag.", ruang: "B 207" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Manajemen Kurikulum dan Pembelajaran", kelas: "B", dosen1: "Prof. Dr. H. Nur Ali, M.Pd.", dosen2: "Prof. Dr. H. Abdul Basith, M.Si.", ruang: "B 301" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Analisis Kebijakan Pendidikan Islam", kelas: "B", dosen1: "Prof. Dr. H. Moh. Padil, M.Pd.I.", dosen2: "Dr. Abdul Aziz, M.Ed.", ruang: "B 301" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "2", matakuliah: "Studi Peradaban Islam", kelas: "B", dosen1: "Prof. Dr. H. Abd. Haris, M.Ag.", dosen2: "Dr. H. Ahmad Sholeh, M.Ag.", ruang: "B 301" },
+                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Manajemen Hubungan Masyarakat", kelas: "A", dosen1: "Dr. H. Muhammad Amin Nur, M.A.", dosen2: "-", ruang: "B 301" },
+                    { hari: "Kamis", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Sistem Informasi Manajemen", kelas: "A", dosen1: "Prof. Dr. H. Sugeng Listyo Prabowo, M.Pd.", dosen2: "-", ruang: "B 301" },
+                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "Prof. Dr. H. Moh. Padil, M.Pd.I.", dosen2: "Prof. Dr. M. Fahim Tharaba, M.Pd.", ruang: "B 301" },
+                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 MPI", sks: 3, smt: "3", matakuliah: "Manajemen Hubungan Masyarakat", kelas: "B", dosen1: "Dr. H. Muhammad Amin Nur, M.A.", dosen2: "Dr. Muh. Hambali, M.Ag.", ruang: "B 301" },
 
                     // --- HALAMAN 14: Magister Studi Islam ---
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. H. M. Fauzan Zenrif", dosen2: "Dr. H. Moh. Toriquddin", ruang: "A 307" },
-                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Studi Peradaban Islam", kelas: "A", dosen1: "Dr. H. Helmi Syaifuddin", dosen2: "Dr. H. M. Aunul Hakim", ruang: "A 307" },
-                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Pranata Sosial-Keagamaan", kelas: "A", dosen1: "Prof. Dr. H. Roibin, M.H.I.", dosen2: "-", ruang: "B 201" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Lutfi Mustofa", dosen2: "-", ruang: "A 307" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh", dosen2: "-", ruang: "A 307" },
-                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Gender dan Islam", kelas: "A", dosen1: "Prof. Dr. Hj. Mufidah Ch.", dosen2: "Dr. Hj. Istiadah, M.A.", ruang: "A 307" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Metodologi Penelitian", kelas: "A", dosen1: "Ribut Wahyudi, Ph.D.", dosen2: "Dr. Faizuddin Harliansyah", ruang: "A 307" },
-                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Antropologi Agama", kelas: "A", dosen1: "H. Mokhammad Yahya, Ph.D.", dosen2: "-", ruang: "A 307" },
-                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Pemikiran Filsafat Islam", kelas: "A", dosen1: "Dr. H. Zainal Habib", dosen2: "-", ruang: "A 307" },
-                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Pemikiran Hukum Islam", kelas: "A", dosen1: "Prof. Dr. Hj. Tutik Hamidah", dosen2: "H. Faishal Agil Al Munawar", ruang: "B 201" },
-                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Kalam dan Tasawuf", kelas: "A", dosen1: "Dr. H. Badruddin", dosen2: "Dr. Muhammad, Lc.", ruang: "A 307" },
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "3", matakuliah: "Sejarah Intelektualisme", kelas: "A", dosen1: "Dr. H. M. Mujab, M.Th.", dosen2: "Dr. H. Zulfi Mubarok", ruang: "B 201" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "H. Mokhammad Yahya, Ph.D.", dosen2: "Dr. H. M. Aunul Hakim", ruang: "B 201" },
-                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "3", matakuliah: "Islam di Barat", kelas: "A", dosen1: "Drs. H. Basri Zain, M.A.", dosen2: "Syahril Siddik, Ph.D.", ruang: "A 307" },
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Studi Al-Quran dan Hadith", kelas: "A", dosen1: "Prof. Dr. H. M. Fauzan Zenrif, M.Ag.", dosen2: "Dr. H. Moh. Toriquddin, Lc., M.H.I.", ruang: "A 307" },
+                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Studi Peradaban Islam", kelas: "A", dosen1: "Dr. H. Helmi Syaifuddin, M.Fil.", dosen2: "Dr. H. M. Aunul Hakim, S.Ag., M.H.", ruang: "A 307" },
+                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Islam dan Pranata Sosial-Keagamaan di Indonesia", kelas: "A", dosen1: "Prof. Dr. H. Roibin, M.H.I.", dosen2: "-", ruang: "B 201" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Pendekatan Studi Islam", kelas: "A", dosen1: "Prof. Dr. H. M. Lutfi Mustofa, M.Ag.", dosen2: "-", ruang: "A 307" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 SI", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh, M.Ag.", dosen2: "-", ruang: "A 307" },
+                    { hari: "Senin", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Gender dan Islam", kelas: "A", dosen1: "Prof. Dr. Hj. Mufidah Ch., M.Ag.", dosen2: "Dr. Hj. Istiadah, M.A.", ruang: "A 307" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Metodologi Penelitian", kelas: "A", dosen1: "Ribut Wahyudi, M.Ed., Ph.D.", dosen2: "Dr. Faizuddin Harliansyah, MIM.", ruang: "A 307" },
+                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Sosiologi dan Antropologi Agama", kelas: "A", dosen1: "H. Mokhammad Yahya, Ph.D.", dosen2: "-", ruang: "A 307" },
+                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Pemikiran Filsafat Islam", kelas: "A", dosen1: "Dr. H. Zainal Habib, M.Hum.", dosen2: "-", ruang: "A 307" },
+                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Ushul Fiqh dan Pemikiran Hukum Islam di Indonesia", kelas: "A", dosen1: "Prof. Dr. Hj. Tutik Hamidah, M.Ag.", dosen2: "H. Faishal Agil Al Munawar, Lc., M.Hum.", ruang: "B 201" },
+                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Filologi dan Tahlil Al-Nash Al-Adabi Al-Arabiy", kelas: "A", dosen1: "Dr. H. Muhammad Hadi Masruri, Lc., M.A.", dosen2: "-", ruang: "A 307" },
+                    { hari: "Jumat", waktu: "12.30 - 14.30", prodi: "S2 SI", sks: 3, smt: "2", matakuliah: "Pemikiran Kalam dan Tasawuf Dalam Islam", kelas: "A", dosen1: "Dr. H. Badruddin, M.H.I.", dosen2: "Dr. Muhammad, Lc., M.Th.I.", ruang: "A 307" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "3", matakuliah: "Sejarah Sosio Intelektualisme Islam di Indonesia", kelas: "A", dosen1: "Dr. H. M. Mujab, M.Th.", dosen2: "Dr. H. Zulfi Mubarok, M.Ag.", ruang: "B 201" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 SI", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "H. Mokhammad Yahya, Ph.D.", dosen2: "Dr. H. M. Aunul Hakim, S.Ag., M.H.", ruang: "B 201" },
+                    { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 SI", sks: 3, smt: "3", matakuliah: "Islam di Barat", kelas: "A", dosen1: "Drs. H. Basri Zain, M.A. Ph.D.", dosen2: "Syahril Siddik, M.A., Ph.D.", ruang: "A 307" },
 
                     // --- HALAMAN 15: Magister Ekonomi Syariah ---
-                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh", dosen2: "Dr. H. Helmi Syaifuddin", ruang: "A 306" },
-                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Studi al-Qur’an dan Hadith", kelas: "A", dosen1: "Prof. H. Aunur Rofiq, Lc.", dosen2: "-", ruang: "A 305" },
-                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Fiqih Muamalah", kelas: "A", dosen1: "Dr. H. Ahmad Djalaluddin", dosen2: "-", ruang: "A 305" },
-                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Metode Kualitatif", kelas: "A", dosen1: "Prof. Dr. H. Nur Asnawi", dosen2: "Dr. H. Ahmad Djalaluddin", ruang: "A 306" },
-                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Kelembagaan", kelas: "A", dosen1: "Dr. Umrotul Khasanah", dosen2: "Dr. Muhammad Sulhan, SE.", ruang: "A 306" },
-                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Metode Kualitatif", kelas: "A", dosen1: "Prof. H. Slamet, M.M.", dosen2: "-", ruang: "A 306" },
-                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Pembangunan", kelas: "A", dosen1: "Dr. H. Misbahul Munir", dosen2: "-", ruang: "A 306" },
-                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Mikro Ekonomi Islam", kelas: "A", dosen1: "Umi Julaihah, Ph.D", dosen2: "-", ruang: "A 306" },
-                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Makro Ekonomi Islam", kelas: "A", dosen1: "Eko Suprayitno, Ph.D.", dosen2: "Prof. Dr. Mohammad Aslam", ruang: "A 306" },
-                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Liquidity Management", kelas: "B", dosen1: "Dr. Indah Yuliana", dosen2: "-", ruang: "A 306" },
-                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "Prof. Dr. H. Salim Al-Idrus", dosen2: "Dr. Vivin Maharani", ruang: "A 306" },
-                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Ekonomi Moneter", kelas: "A", dosen1: "Prof. Dr. H. Siswanto, SE.", dosen2: "Dr. Segaf, S.E.", ruang: "A 306" },
+                    { hari: "Senin", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Filsafat Ilmu", kelas: "A", dosen1: "Prof. Dr. H. Achmad Khudori Soleh, M.Ag.", dosen2: "Dr. H. Helmi Syaifuddin, M.Fil.", ruang: "A 306" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Studi al-Qur’an dan Hadith", kelas: "A", dosen1: "Prof. H. Aunur Rofiq, Lc. M.Ag. Ph.D.", dosen2: "-", ruang: "A 305" },
+                    { hari: "Rabu", waktu: "14.45 - 16.45", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Fiqih Muamalah Kontemporer", kelas: "A", dosen1: "Dr. H. Ahmad Djalaluddin, Lc. M.A.", dosen2: "-", ruang: "A 305" },
+                    { hari: "Jumat", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "1", matakuliah: "Metodologi Penelitian Kualitatif", kelas: "A", dosen1: "Prof. Dr. H. Nur Asnawi, M.Ag.", dosen2: "Dr. H. Ahmad Djalaluddin, Lc. M.A.", ruang: "A 306" },
+                    { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Kelembagaan Islam", kelas: "A", dosen1: "Dr. Umrotul Khasanah, M.Si.", dosen2: "Dr. Muhammad Sulhan, SE, M.M.", ruang: "A 306" },
+                    { hari: "Selasa", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Metodologi Penelitian Kualitatif", kelas: "A", dosen1: "Prof. H. Slamet, M.M., Ph.D.", dosen2: "-", ruang: "A 306" },
+                    { hari: "Selasa", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Ekonomi Pembangunan Islam", kelas: "A", dosen1: "Dr. H. Misbahul Munir", dosen2: "-", ruang: "A 306" },
+                    { hari: "Rabu", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Mikro Ekonomi Islam", kelas: "A", dosen1: "Umi Julaihah, S.E., M.Si., Ph.D", dosen2: "-", ruang: "A 306" },
+                    { hari: "Kamis", waktu: "07.00 - 09.00", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Makro Ekonomi Islam", kelas: "A", dosen1: "Eko Suprayitno, Ph.D.", dosen2: "Prof. Dr. Mohammad Aslam, M.A.", ruang: "A 306" },
+                    { hari: "Jumat", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "2", matakuliah: "Liquidity Management (Syariah)", kelas: "B", dosen1: "Dr. Indah Yuliana, M.M.", dosen2: "-", ruang: "A 306" },
+                    { hari: "Rabu", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "A", dosen1: "Prof. Dr. H. Salim Al-Idrus, M.M.", dosen2: "Dr. Vivin Maharani", ruang: "A 306" },
+                    { hari: "Kamis", waktu: "09.15 - 11.15", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Ekonomi Moneter Islam", kelas: "A", dosen1: "Prof. Dr. H. Siswanto, SE., M.Si.", dosen2: "Dr. Segaf, S.E., M.Ec.", ruang: "A 306" },
+                    { hari: "Kamis", waktu: "14.45 - 16.45", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Studi Peradaban Islam", kelas: "A", dosen1: "Prof. Dr. H. A. Muhtadi Ridwan, M.Ag.", dosen2: "Dr. Khusnudin, M.Si.", ruang: "A 305" },
                     { hari: "Jumat", waktu: "14.45 - 16.45", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Ekonometrika", kelas: "A", dosen1: "Eko Suprayitno, Ph.D.", dosen2: "Dr. Vivin Maharani", ruang: "A 305" },
-                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Risiko Keuangan Syariah", kelas: "B", dosen1: "Dr. Muhammad Sulhan, SE.", dosen2: "Dr. Esy Nur Aisyah", ruang: "A 306" },
-                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "B", dosen1: "Prof. H. Slamet, M.M.", dosen2: "-", ruang: "A 306" },
-                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Asset and Wealth Mgt", kelas: "B", dosen1: "Dr. Ulfi Kartika Octaviana", dosen2: "Prof. Dr. Fuadah Djohari", ruang: "A 306" }
+                    { hari: "Senin", waktu: "12.30 - 14.30", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Manajemen Risiko Keuangan Syariah", kelas: "B", dosen1: "Dr. Muhammad Sulhan, SE, M.M.", dosen2: "Dr. Esy Nur Aisyah, M.M.", ruang: "A 306" },
+                    { hari: "Selasa", waktu: "12.30 - 14.30", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Seminar Proposal", kelas: "B", dosen1: "Prof. H. Slamet, M.M., Ph.D.", dosen2: "-", ruang: "A 306" },
+                    { hari: "Selasa", waktu: "14.45 - 16.45", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Ujian Tesis", kelas: "B", dosen1: "Tim", dosen2: "-", ruang: "A 306" },
+                    { hari: "Rabu", waktu: "12.30 - 14.30", prodi: "S2 ES", sks: 3, smt: "3", matakuliah: "Asset and Wealth Managemen (Syariah)", kelas: "B", dosen1: "Dr. Ulfi Kartika Octaviana, SE., M.Ec. Ak.", dosen2: "Prof. Dr. Fuadah Djohari", ruang: "A 306" }
                 ]
             }
         },
         mounted() {
             this.updateClock();
             setInterval(this.updateClock, 1000);
+            
+            // Auto-rotate quotes every 5 seconds
+            setInterval(() => {
+                this.quoteIndex = (this.quoteIndex + 1) % this.quotes.length;
+                this.quoteKey++; // Trigger animation
+            }, 5000);
         },
         methods: {
             updateClock() {
@@ -562,22 +645,64 @@
             isMatch(name) {
                 if (!this.search || !name) return false;
                 return name.toLowerCase().includes(this.search.toLowerCase());
+            },
+            // Logika Membersihkan Nama untuk Analisis (Menghilangkan gelar agar bisa digabung)
+            getCoreName(fullName) {
+                if (!fullName) return "";
+                let clean = fullName.toLowerCase();
+                // Hapus titik dan koma
+                clean = clean.replace(/[.,]/g, '');
+                
+                // Daftar gelar (Urutan penting: Panjang ke pendek agar tidak salah hapus)
+                const titles = [
+                    'prof', 'drs', 'dr', 'hj', 'h', 'lc', 
+                    'mgs', 'mpd i', 'mpd', 'mag', 'med', 'phd', 'se', 'msi', 'sh', 'mhum', 'mhi', 'mth i', 'mth', 'mfil i', 'mfil', 'sag', 'mh', 'mm', 'si', 'mec', 'mim', 'msa', 'cfe', 'ak'
+                ];
+                
+                titles.forEach(t => {
+                    const regex = new RegExp(`\\b${t}\\b`, 'gi');
+                    clean = clean.replace(regex, '');
+                });
+
+                return clean.replace(/\s+/g, ' ').trim();
+            },
+            
+            // Logika Penggabungan Ranking
+            calculateRanking(items) {
+                const stats = {};
+                
+                items.forEach(item => {
+                    const names = [item.dosen1, item.dosen2].filter(n => n && n !== "-" && n !== "" && n !== "Tim");
+                    
+                    names.forEach(originalName => {
+                        // Gunakan nama inti untuk ID unik
+                        const coreName = this.getCoreName(originalName);
+                        
+                        if (!stats[coreName]) {
+                            stats[coreName] = {
+                                name: originalName, // Simpan nama asli
+                                total: 0,
+                                count: 0
+                            };
+                        } else {
+                            // Selalu ambil nama yang lebih panjang (gelar lebih lengkap) sebagai tampilan
+                            if (originalName.length > stats[coreName].name.length) {
+                                stats[coreName].name = originalName; 
+                            }
+                        }
+                        
+                        stats[coreName].total += parseInt(item.sks);
+                        stats[coreName].count += 1;
+                    });
+                });
+
+                return Object.values(stats).sort((a, b) => b.total - a.total);
             }
         },
         computed: {
-            // Analisis Global (Top & Bottom Overall)
+            // Menggunakan filteredSchedule agar search bar berpengaruh ke ranking
             globalStats() {
-                const stats = {};
-                this.schedule.forEach(item => {
-                    const names = [item.dosen1, item.dosen2].filter(n => n && n !== "-" && n !== "" && n !== "Tim");
-                    names.forEach(name => {
-                        stats[name] = (stats[name] || 0) + parseInt(item.sks);
-                    });
-                });
-                const sorted = Object.entries(stats)
-                    .map(([name, total]) => ({ name, total }))
-                    .sort((a, b) => b.total - a.total);
-                
+                const sorted = this.calculateRanking(this.filteredSchedule);
                 return {
                     top: sorted[0] || { name: '-', total: 0 },
                     bottom: sorted[sorted.length - 1] || { name: '-', total: 0 }
@@ -585,23 +710,20 @@
             },
             rankingBySmt() {
                 const smtGroups = {};
-                this.schedule.forEach(item => {
-                    if (!smtGroups[item.smt]) smtGroups[item.smt] = {};
-                    const names = [item.dosen1, item.dosen2].filter(n => n && n !== "-" && n !== "" && n !== "Tim");
-                    names.forEach(name => {
-                        smtGroups[item.smt][name] = (smtGroups[item.smt][name] || 0) + parseInt(item.sks);
-                    });
+                // Gunakan filteredSchedule di sini juga
+                this.filteredSchedule.forEach(item => {
+                    if (!smtGroups[item.smt]) smtGroups[item.smt] = [];
+                    smtGroups[item.smt].push(item);
                 });
+
                 const finalRanking = {};
                 Object.keys(smtGroups).sort().forEach(smt => {
-                    finalRanking[smt] = Object.entries(smtGroups[smt])
-                        .map(([name, total]) => ({ name, total }))
-                        .sort((a, b) => b.total - a.total);
+                    finalRanking[smt] = this.calculateRanking(smtGroups[smt]);
                 });
                 return finalRanking;
             },
             filteredSchedule() {
-                if (!this.search) return [];
+                if (!this.search) return this.schedule; // Jika tidak cari, kembalikan semua
                 const s = this.search.toLowerCase();
                 return this.schedule.filter(item => 
                     item.dosen1.toLowerCase().includes(s) || 
@@ -628,6 +750,9 @@
                     if (items.length > 0) grouped[day] = items;
                 });
                 return grouped;
+            },
+            currentQuote() {
+                return this.quotes[this.quoteIndex];
             }
         }
     }).mount('#app')
