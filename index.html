@@ -3,40 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Informasi Jadwal Pascasarjana UIN Malang</title>
+    <title>Sistem Akademik Terpadu - Pascasarjana UIN Malang</title>
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Amiri:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&family=Amiri:wght@400;700&display=swap');
         
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            background-color: #f8fafc;
-            overflow-x: hidden;
-        }
-        
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .font-arab { font-family: 'Amiri', serif; }
+        
+        /* Transitions */
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #e2e8f0; }
         ::-webkit-scrollbar-thumb { background: #005d2e; border-radius: 3px; }
-
-        .fade-enter-active, .fade-leave-active { transition: opacity 0.5s ease; }
-        .fade-enter-from, .fade-leave-to { opacity: 0; }
     </style>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        uin: {
-                            primary: '#005d2e', // Hijau UIN
-                            secondary: '#cd930c', // Emas UIN
-                            light: '#f0fdf4',
-                            dark: '#0f172a'
-                        }
+                        uin: { primary: '#005d2e', secondary: '#cd930c', light: '#f0fdf4', dark: '#0f172a' }
                     }
                 }
             }
@@ -45,221 +40,490 @@
 </head>
 <body class="text-slate-800 antialiased selection:bg-uin-secondary selection:text-white">
 
-<div id="app" class="min-h-screen flex flex-col w-full">
-    
-    <nav class="bg-uin-primary text-white shadow-xl sticky top-0 z-50 w-full border-b-4 border-uin-secondary">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-3 md:gap-4">
-                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-uin-primary font-black text-xl shadow-lg shrink-0">
-                    UIN
-                </div>
-                <div class="leading-none">
-                    <h1 class="text-sm md:text-lg font-bold tracking-tight">JADWAL PASCASARJANA</h1>
-                    <p class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest mt-1">TA 2025/2026</p>
-                </div>
-            </div>
+<div id="app" class="min-h-screen flex flex-col">
 
-            <div class="flex items-center gap-4 md:gap-6">
-                <div class="hidden md:block text-right">
-                    <div class="text-2xl font-mono font-bold leading-none tracking-tighter text-white">{{ currentTime }}</div>
+    <nav class="bg-uin-primary text-white shadow-xl sticky top-0 z-50 border-b-4 border-uin-secondary">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3 cursor-pointer" @click="currentView = 'home'">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-uin-primary font-black text-xl shadow-lg shrink-0">UIN</div>
+                    <div class="leading-none">
+                        <h1 class="text-sm md:text-lg font-bold tracking-tight">TERMINAL DATA PASCASARJANA</h1>
+                        <p class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest mt-0.5">SISTEM TERINTEGRASI (Jadwal SKS & Sidang Tugas Akhir) </p>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex space-x-1">
+                    <button @click="currentView = 'home'" :class="navClass('home')"><i class="bi bi-grid-fill me-2"></i>Beranda</button>
+                    <button @click="currentView = 'register'" :class="navClass('register')"><i class="bi bi-pencil-square me-2"></i>Daftar Sidang</button>
+                    <button @click="currentView = 'admin'" :class="navClass('admin')"><i class="bi bi-shield-lock-fill me-2"></i>Admin Panel</button>
+                </div>
+
+                <div class="hidden lg:block text-right border-l border-white/20 pl-4 ml-2">
+                    <div class="text-xl font-mono font-bold leading-none tracking-tighter">{{ currentTime }}</div>
                     <div class="text-[10px] text-uin-secondary font-bold uppercase tracking-widest mt-1">{{ currentDay }}, {{ currentDate }}</div>
                 </div>
-                <div class="h-8 w-px bg-white/20 hidden md:block"></div>
-                <button @click="showRanking = !showRanking" 
-                    class="bg-white text-uin-primary hover:bg-yellow-50 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all shadow-lg flex items-center gap-2 border border-transparent hover:border-uin-secondary whitespace-nowrap">
-                    <span v-if="!showRanking">📊 Analisis SKS</span>
-                    <span v-else>✕ Tutup</span>
-                </button>
             </div>
         </div>
     </nav>
 
-    <div class="bg-white border-b border-gray-200 sticky top-[70px] z-40 shadow-sm w-full">
-        <div class="max-w-7xl mx-auto px-4 py-3">
-            <div class="relative w-full group">
-                <input type="text" v-model="search" placeholder="Cari Dosen, Matkul, Prodi, atau Ruang..." 
-                    class="w-full py-3 pl-10 pr-4 rounded-lg bg-slate-100 border-2 border-transparent text-sm font-medium focus:bg-white focus:border-uin-primary outline-none transition-all placeholder-slate-400 shadow-inner focus:shadow-lg">
-                <svg class="w-5 h-5 text-slate-400 absolute left-3 top-3 group-focus-within:text-uin-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            </div>
-        </div>
-    </div>
-
-    <main class="flex-grow max-w-7xl mx-auto w-full px-3 md:px-4 py-6 flex flex-col">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 flex flex-col">
         
-        <div v-if="showRanking" class="space-y-8 animate-fade-in mb-8">
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-gradient-to-br from-uin-primary to-green-800 rounded-xl p-5 text-white shadow-lg relative overflow-hidden group">
-                    <div class="absolute right-0 top-0 opacity-10 transform translate-x-4 -translate-y-4">
-                        <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                    </div>
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-green-200 mb-1">Total SKS Terbanyak</h3>
-                    <div class="flex justify-between items-end relative z-10">
-                        <div>
-                            <div class="text-lg md:text-xl font-bold leading-tight line-clamp-2">{{ globalStats.top.name }}</div>
-                            <div class="text-[10px] bg-white/20 px-2 py-0.5 rounded w-fit mt-2">Berdasarkan Filter Aktif</div>
+        <transition name="fade" mode="out-in">
+            <div v-if="currentView === 'home'" key="home" class="w-full">
+                
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 sticky top-[80px] z-40">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div class="flex bg-slate-100 p-1 rounded-lg w-full md:w-auto">
+                            <button @click="activeTab = 'kuliah'" :class="activeTab === 'kuliah' ? 'bg-white shadow text-uin-primary' : 'text-slate-500 hover:text-slate-700'" class="flex-1 px-6 py-2 rounded-md text-sm font-bold transition-all whitespace-nowrap"><i class="bi bi-calendar-week me-2"></i>Jadwal Kuliah</button>
+                            <button @click="activeTab = 'sidang'" :class="activeTab === 'sidang' ? 'bg-white shadow text-uin-primary' : 'text-slate-500 hover:text-slate-700'" class="flex-1 px-6 py-2 rounded-md text-sm font-bold transition-all whitespace-nowrap"><i class="bi bi-mortarboard me-2"></i>Jadwal Sidang</button>
                         </div>
-                        <div class="text-right shrink-0 ml-2">
-                            <div class="text-4xl font-black font-mono">{{ globalStats.top.total }}</div>
-                            <div class="text-[10px] font-bold uppercase">SKS Total</div>
+                        
+                        <div class="relative w-full md:w-96 group">
+                            <input type="text" v-model="search" placeholder="Cari Dosen, Matkul, Prodi, atau Ruang..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-2 border-transparent focus:bg-white focus:border-uin-primary rounded-lg text-sm transition-all outline-none">
+                            <i class="bi bi-search absolute left-3 top-3 text-slate-400 group-focus-within:text-uin-primary"></i>
+                        </div>
+
+                        <button v-if="activeTab === 'kuliah'" @click="showRanking = !showRanking" class="bg-uin-secondary text-white hover:bg-yellow-600 px-4 py-2.5 rounded-lg text-xs font-bold uppercase transition-all shadow-md flex items-center gap-2">
+                            <span v-if="!showRanking"><i class="bi bi-bar-chart-fill"></i> Analisis SKS</span>
+                            <span v-else><i class="bi bi-x-lg"></i> Tutup Analisis</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div v-if="activeTab === 'kuliah'">
+                    
+                    <div v-if="showRanking" class="mb-8 space-y-6 animate-fade-in bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="text-uin-primary font-black text-lg uppercase border-b pb-2 mb-4">Analisis Beban Mengajar (Live Data)</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-gradient-to-br from-uin-primary to-green-800 rounded-xl p-5 text-white shadow-lg relative overflow-hidden">
+                                <h3 class="text-xs font-bold uppercase tracking-widest text-green-200 mb-1">Total SKS Terbanyak</h3>
+                                <div class="flex justify-between items-end relative z-10">
+                                    <div>
+                                        <div class="text-lg font-bold leading-tight line-clamp-2">{{ globalStats.top.name }}</div>
+                                    </div>
+                                    <div class="text-right shrink-0 ml-2">
+                                        <div class="text-4xl font-black font-mono">{{ globalStats.top.total }}</div>
+                                        <div class="text-[10px] font-bold uppercase">SKS Total</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl p-5 text-slate-800 shadow-lg border border-slate-200 relative overflow-hidden">
+                                <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Total SKS Paling Sedikit</h3>
+                                <div class="flex justify-between items-end relative z-10">
+                                    <div>
+                                        <div class="text-lg font-bold leading-tight text-slate-700 line-clamp-2">{{ globalStats.bottom.name }}</div>
+                                    </div>
+                                    <div class="text-right shrink-0 ml-2">
+                                        <div class="text-4xl font-black font-mono text-uin-secondary">{{ globalStats.bottom.total }}</div>
+                                        <div class="text-[10px] font-bold uppercase text-slate-400">SKS Total</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-for="(lecturers, smt) in rankingBySmt" :key="smt" class="space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">SEMESTER {{ smt }}</span>
+                                <div class="h-px bg-slate-200 flex-grow"></div>
+                            </div>
+                            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col max-h-96">
+                                <div class="overflow-y-auto">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase sticky top-0 z-10">
+                                            <tr>
+                                                <th class="px-4 py-2 w-10 text-center">Rank</th>
+                                                <th class="px-4 py-2">Nama Dosen</th>
+                                                <th class="px-4 py-2 text-right">Total Beban</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100">
+                                            <tr v-for="(lec, idx) in lecturers" class="hover:bg-yellow-50">
+                                                <td class="px-4 py-2 text-center font-bold text-slate-400">#{{ idx + 1 }}</td>
+                                                <td class="px-4 py-2 font-bold text-slate-700">{{ lec.name }} <span v-if="lec.count > 1" class="ml-1 text-[9px] bg-gray-100 px-1 rounded">{{ lec.count }} Kls</span></td>
+                                                <td class="px-4 py-2 text-right font-mono font-bold text-uin-primary">{{ lec.total }} SKS</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="Object.keys(groupedSchedule).length > 0">
+                        <div v-for="(dayItems, day) in groupedSchedule" :key="day" class="mb-6 animate-fade-in">
+                            <div class="flex items-center gap-4 mb-3">
+                                <div class="bg-gradient-to-r from-uin-primary to-green-700 text-white px-6 py-1.5 rounded-lg text-sm font-black uppercase tracking-widest shadow-md">{{ day }}</div>
+                                <div class="h-0.5 bg-slate-200 flex-grow rounded-full"></div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200 tracking-wider">
+                                            <tr>
+                                                <th class="px-4 py-3 border-r border-slate-100 w-28">Waktu & Kelas</th>
+                                                <th class="px-4 py-3 border-r border-slate-100">Mata Kuliah & Prodi</th>
+                                                <th class="px-4 py-3 border-r border-slate-100 w-24 text-center">Ruang</th>
+                                                <th class="px-4 py-3 w-1/3">Dosen Pengampu</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="text-xs divide-y divide-slate-100">
+                                            <tr v-for="item in dayItems" :key="item.id" class="hover:bg-yellow-50 transition-colors group">
+                                                <td class="px-4 py-3 border-r border-slate-100 align-top bg-slate-50/50">
+                                                    <div class="font-mono font-bold text-slate-800 text-sm mb-1">{{ item.waktu }}</div>
+                                                    <div class="flex gap-1 flex-wrap">
+                                                        <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[9px]">SMT {{ item.smt }}</span>
+                                                        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[9px]">Kls {{ item.kelas }}</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-4 py-3 border-r border-slate-100 align-top">
+                                                    <div class="font-bold text-uin-primary text-sm leading-tight mb-1">{{ item.matakuliah }}</div>
+                                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">{{ item.prodi }} • {{ item.sks }} SKS</div>
+                                                </td>
+                                                <td class="px-4 py-3 border-r border-slate-100 align-middle text-center">
+                                                    <span class="bg-uin-secondary text-white px-3 py-1 rounded-md font-bold text-xs shadow-sm">{{ item.ruang }}</span>
+                                                </td>
+                                                <td class="px-4 py-3 align-top space-y-1.5">
+                                                    <div class="flex items-start gap-2" :class="{'opacity-100': isMatch(item.dosen1), 'opacity-90': !isMatch(item.dosen1)}">
+                                                        <div class="w-4 h-4 rounded-full bg-uin-light border border-green-200 flex items-center justify-center text-[9px] font-bold text-uin-primary mt-0.5 shrink-0">1</div>
+                                                        <span class="text-slate-700 font-semibold" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen1)}">{{ item.dosen1 }}</span>
+                                                    </div>
+                                                    <div v-if="item.dosen2 && item.dosen2 !== '-'" class="flex items-start gap-2">
+                                                        <div class="w-4 h-4 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-500 mt-0.5 shrink-0">2</div>
+                                                        <span class="text-slate-600 font-medium" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen2)}">{{ item.dosen2 }}</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="text-center py-12 text-slate-400">
+                        <i class="bi bi-calendar-x text-4xl"></i>
+                        <p class="mt-2 text-sm">Tidak ada jadwal kuliah yang ditemukan untuk pencarian ini.</p>
+                    </div>
+                </div>
+
+                <div v-if="activeTab === 'sidang'">
+                    <div v-if="filteredExams.length === 0" class="flex flex-col items-center justify-center py-20 bg-white rounded-xl border-2 border-dashed border-slate-300 shadow-sm text-center">
+                        <i class="bi bi-clipboard-x text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-slate-500 font-medium">Belum ada jadwal sidang yang terdaftar.</p>
+                        <p class="text-xs text-slate-400">Silakan daftar melalui menu "Daftar Sidang".</p>
+                    </div>
+                    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
+                        <div v-for="exam in filteredExams" :key="exam.id" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 bg-uin-secondary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg shadow-sm z-10">
+                                {{ exam.bulan }}
+                            </div>
+                            <div class="mb-3 relative z-10">
+                                <h3 class="font-bold text-lg text-slate-800 leading-tight">{{ exam.mhs }}</h3>
+                                <p class="text-xs font-mono text-slate-500 mt-1 bg-slate-100 px-2 py-0.5 rounded w-fit">{{ exam.nim }}</p>
+                            </div>
+                            <div class="mb-4 relative z-10">
+                                <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold mb-2 inline-block">{{ exam.prodi }}</span>
+                                <p class="text-sm text-slate-600 font-medium leading-snug italic border-l-2 border-slate-200 pl-3">"{{ exam.judul }}"</p>
+                            </div>
+                            <div class="border-t border-slate-100 pt-3 relative z-10">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Tim Penguji</p>
+                                <div class="space-y-1.5">
+                                    <div v-for="(p, idx) in exam.penguji" :key="idx" class="text-xs flex items-center gap-2">
+                                        <i class="bi bi-person-check-fill text-uin-primary"></i> 
+                                        <span class="truncate">{{ p }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="absolute -bottom-4 -right-4 text-slate-50 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <i class="bi bi-mortarboard-fill text-9xl"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-xl p-5 text-slate-800 shadow-lg border border-slate-200 relative overflow-hidden">
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Total SKS Paling Sedikit</h3>
-                    <div class="flex justify-between items-end relative z-10">
-                        <div>
-                            <div class="text-lg md:text-xl font-bold leading-tight text-slate-700 line-clamp-2">{{ globalStats.bottom.name }}</div>
-                            <div class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded w-fit mt-2 border border-slate-200">Berdasarkan Filter Aktif</div>
+                <div class="mt-12 mb-8">
+                    <div class="bg-gradient-to-r from-uin-primary to-green-800 rounded-xl p-6 text-white shadow-lg text-center relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-yellow-400/30">
+                            <div class="h-full bg-yellow-400 transition-all duration-[5000ms] ease-linear w-full" :key="quoteKey"></div>
                         </div>
-                        <div class="text-right shrink-0 ml-2">
-                            <div class="text-4xl font-black font-mono text-uin-secondary">{{ globalStats.bottom.total }}</div>
-                            <div class="text-[10px] font-bold uppercase text-slate-400">SKS Total</div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl md:text-3xl font-arab mb-3 leading-relaxed drop-shadow-md" dir="rtl">{{ currentQuote.arabic }}</h3>
+                            <p class="text-sm md:text-base font-bold text-yellow-300 mb-1 italic tracking-wide">"{{ currentQuote.translation }}"</p>
+                            <p class="text-xs md:text-sm text-green-100 font-light">{{ currentQuote.english }}</p>
                         </div>
+                    </div>
+                </div>
+
+            </div>
+        </transition>
+
+        <transition name="fade" mode="out-in">
+            <div v-if="currentView === 'register'" key="register" class="w-full max-w-3xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-uin-primary px-6 py-4 border-b-4 border-uin-secondary">
+                        <h2 class="text-white font-bold text-lg flex items-center"><i class="bi bi-file-earmark-plus-fill me-3 text-2xl"></i>Registrasi Sidang</h2>
+                        <p class="text-green-100 text-xs mt-1">Isi formulir manual atau gunakan fitur scan otomatis.</p>
+                    </div>
+                    
+                    <div class="p-6 md:p-8">
+                        <div class="mb-8 p-6 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-center group hover:border-uin-primary hover:bg-green-50/30 transition-all cursor-pointer relative" @click="triggerFileInput">
+                            <input type="file" id="fileInput" accept=".docx" class="hidden" @change="handleWordUpload">
+                            
+                            <div v-if="isScanning" class="flex flex-col items-center justify-center py-4">
+                                <div class="animate-spin inline-block w-10 h-10 border-4 border-uin-primary border-t-transparent rounded-full mb-3"></div>
+                                <span class="text-sm font-bold text-uin-primary animate-pulse">Sedang Membaca Dokumen...</span>
+                            </div>
+                            <div v-else>
+                                <i class="bi bi-cloud-arrow-up-fill text-5xl text-slate-300 group-hover:text-uin-primary transition-colors mb-3 block"></i>
+                                <h3 class="font-bold text-slate-700 text-lg">Upload File SK / Draft (.docx)</h3>
+                                <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Sistem akan otomatis membaca Nama, NIM, Judul, dan Prodi dari file Word Anda.</p>
+                                <button class="mt-4 bg-white border border-slate-300 text-slate-600 px-4 py-1.5 rounded-full text-xs font-bold shadow-sm group-hover:border-uin-primary group-hover:text-uin-primary">Pilih File</button>
+                            </div>
+                        </div>
+
+                        <form @submit.prevent="submitSidang" class="space-y-5">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Program Studi</label>
+                                    <div class="relative">
+                                        <select v-model="form.prodi" class="w-full rounded-lg border-slate-300 bg-slate-50 text-sm focus:ring-2 focus:ring-uin-primary focus:border-uin-primary py-2.5 transition-shadow" required>
+                                            <option v-for="p in prodiData" :value="p">{{ p }}</option>
+                                        </select>
+                                        <i class="bi bi-chevron-down absolute right-3 top-3 text-xs text-slate-400 pointer-events-none"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Bulan Pelaksanaan</label>
+                                    <div class="relative">
+                                        <select v-model="form.bulan" class="w-full rounded-lg border-slate-300 bg-slate-50 text-sm focus:ring-2 focus:ring-uin-primary focus:border-uin-primary py-2.5 transition-shadow">
+                                            <option v-for="m in months" :value="m">{{ m }}</option>
+                                        </select>
+                                        <i class="bi bi-calendar-event absolute right-3 top-3 text-xs text-slate-400 pointer-events-none"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Nama Mahasiswa</label>
+                                    <input type="text" v-model="form.mhs" class="w-full rounded-lg border-slate-300 text-sm focus:ring-2 focus:ring-uin-primary focus:border-uin-primary py-2.5 shadow-sm" placeholder="Nama Lengkap" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">NIM</label>
+                                    <input type="text" v-model="form.nim" @input="filterNim" class="w-full rounded-lg border-slate-300 text-sm focus:ring-2 focus:ring-uin-primary focus:border-uin-primary py-2.5 shadow-sm font-mono" placeholder="Angka Saja" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Judul Tesis / Disertasi</label>
+                                <textarea v-model="form.judul" rows="3" class="w-full rounded-lg border-slate-300 text-sm focus:ring-2 focus:ring-uin-primary focus:border-uin-primary p-3 shadow-sm" placeholder="Judul Lengkap..." required></textarea>
+                            </div>
+
+                            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <div class="flex justify-between items-center mb-4">
+                                    <label class="block text-sm font-bold text-uin-primary flex items-center"><i class="bi bi-people-fill me-2"></i>TIM PENGUJI (Pilih Dosen)</label>
+                                    <button type="button" @click="addPenguji" class="text-xs bg-white border border-uin-primary text-uin-primary px-3 py-1 rounded-full font-bold hover:bg-uin-primary hover:text-white transition-colors flex items-center gap-1">
+                                        <i class="bi bi-plus-lg"></i> Tambah Penguji
+                                    </button>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 gap-3">
+                                    <div v-for="(p, index) in form.penguji" :key="index" class="relative group flex gap-2 items-center">
+                                        <div class="relative flex-grow">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <span class="text-xs font-bold text-slate-400 w-6">{{ index + 1 }}.</span>
+                                            </div>
+                                            <input list="dosenList" v-model="form.penguji[index]" class="w-full rounded-lg border-slate-300 text-sm pl-10 h-10 focus:ring-1 focus:ring-uin-primary focus:border-uin-primary" :placeholder="index === 0 ? 'Ketua Sidang' : index === 1 ? 'Sekretaris' : 'Anggota Penguji'">
+                                        </div>
+                                        <button v-if="form.penguji.length > 2" type="button" @click="removePenguji(index)" class="w-8 h-8 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center shadow-sm">
+                                            <i class="bi bi-x-lg text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 italic text-right mt-1">*Minimal 2 Penguji Wajib Diisi (Ketua & Sekretaris).</p>
+                                </div>
+                                <datalist id="dosenList">
+                                    <option v-for="d in dosenData" :value="d"></option>
+                                </datalist>
+                            </div>
+
+                            <div class="pt-4">
+                                <button type="submit" class="w-full bg-uin-primary hover:bg-green-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 text-sm transform hover:scale-[1.01]">
+                                    <i class="bi bi-send-fill"></i> SIMPAN & AJUKAN DATA
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
+        </transition>
 
-            <div v-if="Object.keys(rankingBySmt).length > 0">
-                <div v-for="(lecturers, smt) in rankingBySmt" :key="smt" class="space-y-3 mb-6">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border-l-4 border-uin-secondary">
-                        <div>
-                            <h3 class="text-uin-primary font-black text-lg uppercase tracking-tight">SEMESTER {{ smt }}</h3>
-                            <p class="text-xs text-slate-400 font-bold uppercase">Analisis Beban Mengajar</p>
+        <transition name="fade" mode="out-in">
+            <div v-if="currentView === 'admin'" key="admin" class="w-full">
+                
+                <div v-if="!isAdminLoggedIn" class="max-w-md mx-auto mt-12 animate-fade-in">
+                    <div class="bg-white p-8 rounded-xl shadow-xl border-t-4 border-uin-secondary text-center">
+                        <div class="w-16 h-16 bg-uin-light rounded-full flex items-center justify-center mx-auto mb-5 text-uin-primary shadow-inner">
+                            <i class="bi bi-shield-lock-fill text-3xl"></i>
                         </div>
-                        <div class="flex gap-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
-                            <div class="bg-green-50 px-3 py-2 rounded-lg border border-green-100 min-w-[140px] flex-1 md:flex-none">
-                                <div class="text-[9px] font-bold text-green-600 uppercase mb-0.5">Tertinggi</div>
-                                <div class="text-xs font-bold text-slate-800 truncate max-w-[150px]">{{ lecturers[0]?.name || '-' }}</div>
-                                <div class="text-[10px] font-mono font-bold text-uin-primary">{{ lecturers[0]?.total || 0 }} SKS</div>
+                        <h2 class="text-2xl font-bold text-slate-800 mb-1">Akses Administrator</h2>
+                        <p class="text-sm text-slate-500 mb-8">Masukkan kredensial untuk mengelola data sidang.</p>
+                        <form @submit.prevent="login">
+                            <div class="relative mb-4">
+                                <input type="password" v-model="adminPassword" placeholder="Password Admin" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-uin-primary focus:border-uin-primary outline-none transition-all pl-10">
+                                <i class="bi bi-key absolute left-3 top-3.5 text-slate-400"></i>
                             </div>
-                            <div class="bg-orange-50 px-3 py-2 rounded-lg border border-orange-100 min-w-[140px] flex-1 md:flex-none">
-                                <div class="text-[9px] font-bold text-orange-600 uppercase mb-0.5">Terendah</div>
-                                <div class="text-xs font-bold text-slate-800 truncate max-w-[150px]">{{ lecturers[lecturers.length - 1]?.name || '-' }}</div>
-                                <div class="text-[10px] font-mono font-bold text-uin-secondary">{{ lecturers[lecturers.length - 1]?.total || 0 }} SKS</div>
+                            <button class="w-full bg-uin-primary text-white font-bold py-3 rounded-lg hover:bg-green-800 transition-all shadow-md">MASUK DASHBOARD</button>
+                        </form>
+                        <p v-if="loginError" class="text-red-500 text-xs mt-4 font-bold bg-red-50 p-2 rounded animate-pulse">Password Salah!</p>
+                    </div>
+                </div>
+
+                <div v-else class="animate-fade-in space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                        <div class="mb-2 md:mb-0">
+                            <h2 class="text-2xl font-bold text-slate-800">Dashboard Monitoring</h2>
+                            <p class="text-xs text-slate-500">Analisis Data Sidang & Antrian.</p>
+                        </div>
+                        <button @click="isAdminLoggedIn = false" class="text-red-600 bg-red-50 px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-100 transition-colors flex items-center gap-2">
+                            <i class="bi bi-box-arrow-right"></i> Keluar
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-uin-primary to-green-700 text-white p-6 rounded-xl shadow-lg relative overflow-hidden">
+                            <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                                <i class="bi bi-people-fill text-8xl"></i>
+                            </div>
+                            <p class="text-xs opacity-80 uppercase font-bold tracking-wider mb-1">Total Pengajuan</p>
+                            <h3 class="text-4xl font-mono font-bold">{{ examDatabase.length }}</h3>
+                            <p class="text-[10px] mt-2 opacity-70">Data masuk real-time</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-uin-secondary relative">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Top Examiner (Global)</p>
+                            <h3 class="text-lg font-bold text-slate-800 truncate pr-4 leading-tight">{{ topExaminer }}</h3>
+                            <div class="mt-2 text-xs text-uin-secondary font-bold">Penguji Teraktif</div>
+                            <i class="bi bi-award absolute right-4 top-4 text-uin-secondary text-2xl opacity-20"></i>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-blue-500 relative">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Bulan Tersibuk</p>
+                            <h3 class="text-xl font-bold text-slate-800">{{ busiestMonth }}</h3>
+                            <div class="mt-2 text-xs text-blue-500 font-bold">Volume Tertinggi</div>
+                            <i class="bi bi-calendar-check absolute right-4 top-4 text-blue-500 text-2xl opacity-20"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-700 mb-4 flex items-center"><i class="bi bi-bar-chart-line-fill me-2 text-uin-primary"></i>Statistik Antrian Sidang per Bulan</h3>
+                        <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                            <div v-for="(count, month) in monthlyQueueStats" :key="month" class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-center hover:shadow-md transition-shadow" :class="{'ring-2 ring-uin-primary bg-green-50': count > 0}">
+                                <div class="text-[10px] uppercase font-bold text-slate-400 mb-1">{{ month.substring(0,3) }}</div>
+                                <div class="text-2xl font-mono font-bold" :class="count > 0 ? 'text-uin-primary' : 'text-slate-300'">{{ count }}</div>
+                                <div class="text-[9px] text-slate-400">Sidang</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
+                            <h3 class="font-bold text-slate-700 flex items-center"><i class="bi bi-person-lines-fill me-2 text-uin-primary"></i>Statistik Kinerja Dosen Penguji</h3>
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold text-slate-500">Filter Bulan:</label>
+                                <select v-model="adminMonthFilter" class="text-sm border border-slate-300 rounded-lg px-2 py-1 bg-slate-50 focus:ring-uin-primary focus:border-uin-primary">
+                                    <option value="ALL">Semua Bulan</option>
+                                    <option v-for="m in months" :value="m">{{ m }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-hidden border border-slate-200 rounded-lg">
+                            <div class="max-h-64 overflow-y-auto">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-xs sticky top-0 z-10">
+                                        <tr>
+                                            <th class="px-4 py-2 w-16 text-center">Rank</th>
+                                            <th class="px-4 py-2">Nama Dosen</th>
+                                            <th class="px-4 py-2 text-right">Jumlah Menguji</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <tr v-for="(stat, index) in filteredExaminerStats" :key="index" class="hover:bg-slate-50">
+                                            <td class="px-4 py-2 text-center font-bold text-slate-400">{{ index + 1 }}</td>
+                                            <td class="px-4 py-2 font-bold text-slate-700">{{ stat.name }}</td>
+                                            <td class="px-4 py-2 text-right">
+                                                <span class="bg-uin-light text-uin-primary font-mono font-bold px-2 py-0.5 rounded text-xs">{{ stat.count }}x</span>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="filteredExaminerStats.length === 0">
+                                            <td colspan="3" class="px-4 py-8 text-center text-slate-400 italic">Tidak ada data pengujian pada bulan ini.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                            <h3 class="font-bold text-slate-700 flex items-center gap-2"><i class="bi bi-table"></i> Data Masuk (Raw)</h3>
+                            <button @click="resetExamData" class="text-xs text-red-500 bg-white border border-red-200 px-3 py-1.5 rounded hover:bg-red-50 font-bold transition-colors shadow-sm"><i class="bi bi-trash me-1"></i> Reset Semua</button>
+                        </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs md:text-sm">
-                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-xs tracking-wider">
                                     <tr>
-                                        <th class="px-5 py-3 w-12 text-center">Rank</th>
-                                        <th class="px-5 py-3">Nama Dosen Pengampu</th>
-                                        <th class="px-5 py-3 text-right">Total Beban</th>
+                                        <th class="px-6 py-4">Waktu Input</th>
+                                        <th class="px-6 py-4">Mahasiswa</th>
+                                        <th class="px-6 py-4">Judul & Prodi</th>
+                                        <th class="px-6 py-4">Tim Penguji</th>
+                                        <th class="px-6 py-4 text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
-                                    <tr v-for="(lec, idx) in lecturers" class="hover:bg-yellow-50/50 transition-colors group">
-                                        <td class="px-5 py-2.5 text-center font-bold" :class="idx < 3 ? 'text-uin-secondary' : 'text-slate-300'">#{{ idx + 1 }}</td>
-                                        <td class="px-5 py-2.5 font-bold text-slate-700 group-hover:text-uin-primary transition-colors">
-                                            {{ lec.name }}
-                                            <span v-if="lec.count > 1" class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-gray-100 text-gray-500">{{ lec.count }} Kls</span>
+                                    <tr v-for="(item, index) in examDatabase" :key="item.id" class="hover:bg-slate-50 transition-colors">
+                                        <td class="px-6 py-4 text-xs font-mono text-slate-500 whitespace-nowrap">{{ new Date(item.id).toLocaleDateString() }} <br> {{ new Date(item.id).toLocaleTimeString() }}</td>
+                                        <td class="px-6 py-4">
+                                            <div class="font-bold text-slate-800">{{ item.mhs }}</div>
+                                            <div class="text-xs font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded w-fit mt-1">{{ item.nim }}</div>
                                         </td>
-                                        <td class="px-5 py-2.5 text-right font-mono font-bold text-slate-800">{{ lec.total }} <span class="text-[9px] text-slate-400 font-sans">SKS</span></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div v-else class="space-y-8 mb-8">
-            <div v-if="search" class="bg-uin-primary text-white px-5 py-3 rounded-xl shadow-lg flex justify-between items-center animate-fade-in">
-                <span class="font-bold text-sm">🔍 Hasil Pencarian: "{{ search }}"</span>
-                <span class="bg-white/20 px-2 py-0.5 rounded text-xs font-mono">{{ filteredSchedule.length }} Data</span>
-            </div>
-
-            <div v-if="filteredSchedule.length > 0">
-                <div v-for="(dayItems, day) in (search ? searchResultsGroupedByDay : groupedSchedule)" :key="day" class="animate-fade-in mb-6">
-                    <div class="flex items-center gap-4 mb-3">
-                        <div class="bg-gradient-to-r from-uin-primary to-green-700 text-white px-6 py-1.5 rounded-lg text-sm font-black uppercase tracking-widest shadow-md">{{ day }}</div>
-                        <div class="h-0.5 bg-slate-200 flex-grow rounded-full"></div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200 tracking-wider">
-                                    <tr>
-                                        <th class="px-4 py-3 border-r border-slate-100 w-28">Waktu & Kelas</th>
-                                        <th class="px-4 py-3 border-r border-slate-100">Mata Kuliah & Program Studi</th>
-                                        <th class="px-4 py-3 border-r border-slate-100 w-24 text-center">Ruang</th>
-                                        <th class="px-4 py-3 w-1/3">Dosen Pengampu</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="text-xs divide-y divide-slate-100">
-                                    <tr v-for="item in dayItems" :key="item.id" class="hover:bg-yellow-50 transition-colors group">
-                                        <td class="px-4 py-3 border-r border-slate-100 align-top bg-slate-50/50 group-hover:bg-yellow-50/50 whitespace-nowrap">
-                                            <div class="font-mono font-bold text-slate-800 text-sm mb-1">{{ item.waktu }}</div>
-                                            <div class="flex gap-1 flex-wrap">
-                                                <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[9px]">SMT {{ item.smt }}</span>
-                                                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[9px]">Kls {{ item.kelas }}</span>
+                                        <td class="px-6 py-4 max-w-xs">
+                                            <div class="font-medium text-uin-primary line-clamp-2" :title="item.judul">{{ item.judul }}</div>
+                                            <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full mt-1 inline-block font-bold">{{ item.prodi }}</span>
+                                            <span class="text-[10px] bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full mt-1 inline-block font-bold ms-1">{{ item.bulan }}</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex flex-wrap gap-1">
+                                                <span v-for="p in item.penguji" class="text-[10px] border border-slate-200 px-2 py-1 rounded bg-white shadow-sm text-slate-600">{{ p }}</span>
                                             </div>
                                         </td>
-                                        <td class="px-4 py-3 border-r border-slate-100 align-top">
-                                            <div class="font-bold text-uin-primary text-sm leading-tight mb-1">{{ item.matakuliah }}</div>
-                                            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">{{ item.prodi }} • {{ item.sks }} SKS</div>
-                                        </td>
-                                        <td class="px-4 py-3 border-r border-slate-100 align-middle text-center">
-                                            <span class="bg-uin-secondary text-white px-3 py-1 rounded-md font-bold text-xs shadow-sm whitespace-nowrap">{{ item.ruang }}</span>
-                                        </td>
-                                        <td class="px-4 py-3 align-top space-y-1.5">
-                                            <div class="flex items-start gap-2" :class="{'opacity-100': isMatch(item.dosen1), 'opacity-90': !isMatch(item.dosen1)}">
-                                                <div class="w-4 h-4 rounded-full bg-uin-light border border-green-200 flex items-center justify-center text-[9px] font-bold text-uin-primary mt-0.5 shrink-0">1</div>
-                                                <span class="text-slate-700 font-semibold" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen1)}">{{ item.dosen1 }}</span>
-                                            </div>
-                                            <div v-if="item.dosen2" class="flex items-start gap-2">
-                                                <div class="w-4 h-4 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-500 mt-0.5 shrink-0">2</div>
-                                                <span class="text-slate-600 font-medium" :class="{'text-uin-primary bg-yellow-100 px-1 rounded': isMatch(item.dosen2)}">{{ item.dosen2 }}</span>
-                                            </div>
+                                        <td class="px-6 py-4 text-center">
+                                            <button @click="deleteExam(index)" class="text-red-500 hover:bg-red-50 p-2 rounded-full transition-colors" title="Hapus Data"><i class="bi bi-trash-fill"></i></button>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
+                            <div v-if="examDatabase.length === 0" class="p-12 text-center text-slate-400 flex flex-col items-center">
+                                <i class="bi bi-inbox text-4xl mb-2 opacity-50"></i>
+                                <span>Belum ada data pengajuan sidang.</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="mt-auto">
-            <transition name="fade" mode="out-in">
-                <div v-if="filteredSchedule.length === 0" class="flex flex-col items-center justify-center py-20 bg-white rounded-xl border-2 border-dashed border-slate-300 shadow-sm text-center mx-auto max-w-2xl px-6">
-                    <div class="bg-uin-light p-4 rounded-full mb-6">
-                        <svg class="w-10 h-10 text-uin-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    </div>
-                    <h3 class="text-2xl font-arab text-slate-800 mb-2 leading-relaxed" dir="rtl">{{ currentQuote.arabic }}</h3>
-                    <p class="text-lg font-bold text-uin-primary mb-1 italic">"{{ currentQuote.translation }}"</p>
-                    <p class="text-sm text-slate-500">{{ currentQuote.english }}</p>
-                    <div class="mt-6 text-xs text-slate-400 font-mono bg-slate-100 px-3 py-1 rounded-full">Kata Mutiara Pendidikan</div>
-                </div>
-
-                <div v-else class="bg-gradient-to-r from-uin-primary to-green-800 rounded-xl p-6 text-white shadow-lg text-center mt-8 relative overflow-hidden">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-yellow-400/30">
-                        <div class="h-full bg-yellow-400 transition-all duration-[5000ms] ease-linear w-full" :key="quoteKey"></div>
-                    </div>
-                    <div class="relative z-10">
-                        <h3 class="text-2xl md:text-3xl font-arab mb-3 leading-relaxed drop-shadow-md" dir="rtl">{{ currentQuote.arabic }}</h3>
-                        <p class="text-sm md:text-base font-bold text-yellow-300 mb-1 italic tracking-wide">"{{ currentQuote.translation }}"</p>
-                        <p class="text-xs md:text-sm text-green-100 font-light">{{ currentQuote.english }}</p>
-                    </div>
-                </div>
-            </transition>
-        </div>
+        </transition>
 
     </main>
 
-    <footer class="bg-uin-dark text-white py-6 mt-8 border-t-4 border-uin-secondary w-full">
+    <footer class="bg-uin-dark text-white py-8 mt-auto border-t-4 border-uin-secondary">
         <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-1">Pascasarjana Universitas Islam Negeri Maulana Malik Ibrahim Malang</p>
-            <p class="text-[9px] text-uin-secondary font-mono">Verified System • TA 2025/2026</p>
+            <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">UIN</div>
+            <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-slate-400 mb-2">Pascasarjana Universitas Islam Negeri Maulana Malik Ibrahim Malang</p>
+            <p class="text-[9px] font-mono text-uin-secondary">Unified System v3.0 • TA 2025/2026</p>
         </div>
     </footer>
+
 </div>
 
 <script>
@@ -268,71 +532,153 @@
     createApp({
         data() {
             return {
+                currentView: 'home',
+                activeTab: 'kuliah',
                 search: '',
                 showRanking: false,
-                currentTime: '',
-                currentDate: '',
-                currentDay: '',
-                quoteIndex: 0,
-                quoteKey: 0,
-                // ==========================================
-                // 50 MAHFUDZOT / QUOTES (PENDIDIKAN)
-                // ==========================================
+                isScanning: false,
+                
+                // Clock & Quote Logic
+                currentTime: '', currentDate: '', currentDay: '',
+                quoteIndex: 0, quoteKey: 0,
+
+                // Admin Logic
+                isAdminLoggedIn: false,
+                adminPassword: '',
+                loginError: false,
+                adminMonthFilter: 'ALL',
+
+                // Register Form
+                form: {
+                    mhs: '', nim: '', prodi: '', judul: '', bulan: 'Januari',
+                    penguji: ['', '', '', ''] // Default 4 slots
+                },
+                examDatabase: [], 
+
+                // --- DATA 1: QUOTES ---
                 quotes: [
-                    { arabic: "مَنْ جَدَّ وَجَدَ", english: "He who succeeds is the one who strives.", translation: "Barang siapa bersungguh-sungguh, maka dia akan mendapatkan." },
+                    { arabic: "مَنْ جَدَّ وَجَدَ", english: "He who succeeds is the one who strives.", translation: "Barang siapa bersungguh-sungguh, maka dia akan mendapatkan." },
                     { arabic: "مَنْ صَبَرَ ظَفِرَ", english: "He who is patient will be lucky.", translation: "Barang siapa bersabar, maka dia akan beruntung." },
-                    { arabic: "مَنْ سَارَ عَلىَ الدَّرْبِ وَصَلَ", english: "He who walks on his track will arrive.", translation: "Barang siapa berjalan pada jalannya, maka dia akan sampai." },
-                    { arabic: "العِلْمُ بِلَا عَمَلٍ كَالشَّجَرِ بِلَا ثَمَر", english: "Knowledge without action is like a tree without fruit.", translation: "Ilmu tanpa amal bagaikan pohon tanpa buah." },
-                    { arabic: "اُطْلُبِ العِلْمَ مِنَ المَهْدِ إِلَى اللَّحْدِ", english: "Seek knowledge from the cradle to the grave.", translation: "Tuntutlah ilmu dari buaian hingga liang lahat." },
-                    { arabic: "الوَقْتُ أَثْمَنُ مِنَ الذَّهَبِ", english: "Time is more precious than gold.", translation: "Waktu itu lebih berharga daripada emas." },
-                    { arabic: "العَقْلُ السَّلِيمُ فِي الجِسْمِ السَّلِيمِ", english: "A healthy mind is in a healthy body.", translation: "Akal yang sehat terdapat pada badan yang sehat." },
+                    { arabic: "مَنْ سَارَ عَلىَ الدَّرْبِ وَصَلَ", english: "He who walks on his track will arrive.", translation: "Barang siapa berjalan pada jalannya, maka dia akan sampai." },
+                    { arabic: "العِلْمُ بِلَا عَمَلٍ كَالشَّجَرِ بِلَا ثَمَر", english: "Knowledge without action is like a tree without fruit.", translation: "Ilmu tanpa amal bagaikan pohon tanpa buah." },
+                    { arabic: "اُطْلُبِ العِلْمَ مِنَ المَهْدِ إِلَى اللَّحْدِ", english: "Seek knowledge from the cradle to the grave.", translation: "Tuntutlah ilmu dari buaian hingga liang lahat." },
+                    { arabic: "الوَقْتُ أَثْمَنُ مِنَ الذَّهَبِ", english: "Time is more precious than gold.", translation: "Waktu itu lebih berharga daripada emas." },
+                    { arabic: "العَقْلُ السَّلِيمُ فِي الجِسْمِ السَّلِيمِ", english: "A healthy mind is in a healthy body.", translation: "Akal yang sehat terdapat pada badan yang sehat." },
                     { arabic: "خَيْرُ جَلِيْسٍ فِي الزَمَانِ كِتَابٌ", english: "The best companion in current time is a book.", translation: "Sebaik-baik teman duduk pada setiap waktu adalah buku." },
-                    { arabic: "مَنْ عَرَفَ بُعْدَ السَّفَرِ اِسْتَعَدَّ", english: "Who knows the distance of travel, gets prepared.", translation: "Barang siapa tahu jauhnya perjalanan, dia akan bersiap-siap." },
+                    { arabic: "مَنْ عَرَفَ بُعْدَ السَّفَرِ اِسْتَعَدَّ", english: "Who knows the distance of travel, gets prepared.", translation: "Barang siapa tahu jauhnya perjalanan, dia akan bersiap-siap." },
                     { arabic: "آفَةُ العِلْمِ النِسْيَانُ", english: "The disaster of knowledge is forgetfulness.", translation: "Bencana ilmu adalah lupa." },
                     { arabic: "لَوْلَا العِلْمُ لَكَانَ النَاسُ كَالبَهَائِمِ", english: "Without knowledge, humans would be like animals.", translation: "Seandainya tiada berilmu, niscaya manusia itu seperti binatang." },
-                    { arabic: "تَعَلَّمْ فَإِنَّ العِلْمَ زَيْنٌ لِأَهْلِهِ", english: "Learn! For knowledge is an adornment for its owner.", translation: "Belajarlah! Karena ilmu itu perhiasan bagi pemiliknya." },
+                    { arabic: "تَعَلَّمْ فَإِنَّ العِلْمَ زَيْنٌ لِأَهْلِهِ", english: "Learn! For knowledge is an adornment for its owner.", translation: "Belajarlah! Karena ilmu itu perhiasan bagi pemiliknya." },
                     { arabic: "العِلْمُ نُوْرٌ وَالجَهْلُ ظَلَامٌ", english: "Knowledge is light and ignorance is darkness.", translation: "Ilmu itu cahaya dan kebodohan itu kegelapan." },
-                    { arabic: "مَنْ قَلَّ صِدْقُهُ قَلَّ صَدِيْقُهُ", english: "He whose honesty is little, his friends are few.", translation: "Barang siapa sedikit benarnya/kejujurannya, sedikit pulalah temannya." },
+                    { arabic: "مَنْ قَلَّ صِدْقُهُ قَلَّ صَدِيْقُهُ", english: "He whose honesty is little, his friends are few.", translation: "Barang siapa sedikit benarnya/kejujurannya, sedikit pulalah temannya." },
                     { arabic: "جَالِسْ أَهْلَ الصِدْقِ وَالوَفَاء", english: "Sit with people of honesty and loyalty.", translation: "Pergaulilah orang yang jujur dan menepati janji." },
-                    { arabic: "لَا تَحْتَقِرْ مَنْ دُوْنَكَ فَلِكُلِّ شَيْءٍ مَزِيَّةٌ", english: "Don't look down on others, everything has its merit.", translation: "Jangan menghina orang yang lebih rendah darimu, karena segala sesuatu memiliki kelebihan." },
-                    { arabic: "أَصْلِحْ نَفْسَكَ يَصْلُحْ لَكَ النَّاسُ", english: "Fix yourself, and people will be right with you.", translation: "Perbaikilah dirimu sendiri, niscaya orang lain akan baik padamu." },
-                    { arabic: "فَكِّرْ قَبْلَ أَنْ تَعْزِمَ", english: "Think before you decide.", translation: "Berpikirlah dahulu sebelum kamu berkemauan (merencanakan)." },
+                    { arabic: "لَا تَحْتَقِرْ مَنْ دُوْنَكَ فَلِكُلِّ شَيْءٍ مَزِيَّةٌ", english: "Don't look down on others, everything has its merit.", translation: "Jangan menghina orang yang lebih rendah darimu, karena segala sesuatu memiliki kelebihan." },
+                    { arabic: "أَصْلِحْ نَفْسَكَ يَصْلُحْ لَكَ النَّاسُ", english: "Fix yourself, and people will be right with you.", translation: "Perbaikilah dirimu sendiri, niscaya orang lain akan baik padamu." },
+                    { arabic: "فَكِّرْ قَبْلَ أَنْ تَعْزِمَ", english: "Think before you decide.", translation: "Berpikirlah dahulu sebelum kamu berkemauan (merencanakan)." },
                     { arabic: "مَنْ حَفَرَ حُفْرَةً وَقَعَ فِيْهَا", english: "He who digs a pit will fall into it.", translation: "Barang siapa menggali lubang, maka ia akan terperosok ke dalamnya." },
                     { arabic: "بَيْضَةُ اليَوْمِ خَيْرٌ مِنْ دَجَاجَةِ الغَدِ", english: "An egg today is better than a hen tomorrow.", translation: "Telur hari ini lebih baik daripada ayam esok hari." },
-                    { arabic: "العِلْمُ فِي الصِّغَرِ كَالنَّقْشِ عَلَى الحَجَرِ", english: "Learning in childhood is like engraving on stone.", translation: "Belajar di waktu kecil bagaikan mengukir di atas batu." },
+                    { arabic: "العِلْمُ فِي الصِّغَرِ كَالنَّقْشِ عَلَى الحَجَرِ", english: "Learning in childhood is like engraving on stone.", translation: "Belajar di waktu kecil bagaikan mengukir di atas batu." },
                     { arabic: "العِلْمُ صَيْدٌ وَالكِتَابَةُ قَيْدُهُ", english: "Knowledge is prey and writing is its rope.", translation: "Ilmu adalah buruan dan tulisan adalah ikatannya." },
-                    { arabic: "لَا تُؤَخِّرْ عَمَلَكَ إِلَى الغَدِ مَا تَقْدِرُ أَنْ تَعْمَلَهُ اليَوْمَ", english: "Don't delay until tomorrow what you can do today.", translation: "Jangan tunda pekerjaanmu hingga esok hari, yang kamu dapat mengejarkannya hari ini." },
-                    { arabic: "خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ", english: "The best of people are the most beneficial to others.", translation: "Sebaik-baik manusia adalah yang paling bermanfaat bagi orang lain." },
+                    { arabic: "لَا تُؤَخِّرْ عَمَلَكَ إِلَى الغَدِ مَا تَقْدِرُ أَنْ تَعْمَلَهُ اليَوْمَ", english: "Don't delay until tomorrow what you can do today.", translation: "Jangan tunda pekerjaanmu hingga esok hari, yang kamu dapat mengejarkannya hari ini." },
+                    { arabic: "خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ", english: "The best of people are the most beneficial to others.", translation: "Sebaik-baik manusia adalah yang paling bermanfaat bagi orang lain." },
                     { arabic: "تَرْكُ الجَوَابِ عَلَى الجَاهِلِ جَوَابٌ", english: "Not answering the ignorant is an answer.", translation: "Tidak menjawab orang bodoh adalah sebuah jawaban." },
                     { arabic: "مَنْ يَزْرَعْ يَحْصُدْ", english: "He who plants will harvest.", translation: "Barang siapa menanam, pasti akan memetik (memanen)." },
-                    { arabic: "رُبَّ أَخٍ لَمْ تَلِدْهُ أُمُّكَ", english: "Many a brother was not born of your mother.", translation: "Berapa banyak saudara yang tidak dilahirkan oleh ibumu." },
+                    { arabic: "رُبَّ أَخٍ لَمْ تَلِدْهُ أُمُّكَ", english: "Many a brother was not born of your mother.", translation: "Berapa banyak saudara yang tidak dilahirkan oleh ibumu." },
                     { arabic: "لِسَانُكَ أَسَدُكَ إِنْ صُنْتَهُ صَانَكَ", english: "Your tongue is your lion; if you guard it, it guards you.", translation: "Lisanmu adalah harimaumu, jika kamu menjaganya, ia akan menjagamu." },
                     { arabic: "اِحْرِصْ عَلَى حِفْظِ القُلُوْبِ مِنَ الأَذَى", english: "Strive to protect hearts from harm.", translation: "Berusahalah menjaga hati dari menyakiti." },
-                    { arabic: "بِقَدْرِ الكَدِّ تُكْتَسَبُ المَعَالِي", english: "According to the effort, heights are acquired.", translation: "Sebesar usaha yang dikeluarkan, sebesar itu pula kesuksesan yang didapat." },
-                    { arabic: "مَنْ طَلَبَ العُلَى سَهِرَ اللَّيَالِي", english: "He who seeks glory stays up at nights.", translation: "Barang siapa mencari kemuliaan, maka ia akan begadang (belajar) di malam hari." },
-                    { arabic: "المَرْءُ مَعَ مَنْ أَحَبَّ", english: "A person is with whom he loves.", translation: "Seseorang itu bersama orang yang dicintainya." },
-                    { arabic: "النَّدَامَةُ لَا تَنْفَعُ بَعْدَ فَوَاتِ الأَوَانِ", english: "Regret is useless after it's too late.", translation: "Penyesalan tidak berguna setelah terlambat." },
-                    { arabic: "خَيْرُ الكَلَامِ مَا قَلَّ وَدَلَّ", english: "The best speech is short and clear.", translation: "Sebaik-baik perkataan adalah yang sedikit dan jelas (padat)." },
-                    { arabic: "كُلُّ شَيْءٍ إِذَا كَثُرَ رَخُصَ إِلَّا الأَدَبَ", english: "Everything, if abundant, becomes cheap, except manners.", translation: "Segala sesuatu jika banyak menjadi murah, kecuali adab (budi pekerti)." },
-                    { arabic: "أَوَّلُ الغَضَبِ جُنُوْنٌ وَآخِرُهُ نَدَمٌ", english: "The beginning of anger is madness, and the end is regret.", translation: "Awal kemarahan adalah kegilaan dan akhirnya adalah penyesalan." },
-                    { arabic: "العَبْدُ يُضْرَبُ بِالعَصَا وَالحُرُّ تَكْفِيْهِ الإِشَارَةُ", english: "A slave is hit with a stick, but a hint is enough for the free.", translation: "Hamba sahaya dipukul dengan tongkat, tetapi orang merdeka cukup dengan isyarat." },
+                    { arabic: "بِقَدْرِ الكَدِّ تُكْتَسَبُ المَعَالِي", english: "According to the effort, heights are acquired.", translation: "Sebesar usaha yang dikeluarkan, sebesar itu pula kesuksesan yang didapat." },
+                    { arabic: "مَنْ طَلَبَ العُلَى سَهِرَ اللَّيَالِي", english: "He who seeks glory stays up at nights.", translation: "Barang siapa mencari kemuliaan, maka ia akan begadang (belajar) di malam hari." },
+                    { arabic: "المَرْءُ مَعَ مَنْ أَحَبَّ", english: "A person is with whom he loves.", translation: "Seseorang itu bersama orang yang dicintainya." },
+                    { arabic: "النَّدَامَةُ لَا تَنْفَعُ بَعْدَ فَوَاتِ الأَوَانِ", english: "Regret is useless after it's too late.", translation: "Penyesalan tidak berguna setelah terlambat." },
+                    { arabic: "خَيْرُ الكَلَامِ مَا قَلَّ وَدَلَّ", english: "The best speech is short and clear.", translation: "Sebaik-baik perkataan adalah yang sedikit dan jelas (padat)." },
+                    { arabic: "كُلُّ شَيْءٍ إِذَا كَثُرَ رَخُصَ إِلَّا الأَدَبَ", english: "Everything, if abundant, becomes cheap, except manners.", translation: "Segala sesuatu jika banyak menjadi murah, kecuali adab (budi pekerti)." },
+                    { arabic: "أَوَّلُ الغَضَبِ جُنُوْنٌ وَآخِرُهُ نَدَمٌ", english: "The beginning of anger is madness, and the end is regret.", translation: "Awal kemarahan adalah kegilaan dan akhirnya adalah penyesalan." },
+                    { arabic: "العَبْدُ يُضْرَبُ بِالعَصَا وَالحُرُّ تَكْفِيْهِ الإِشَارَةُ", english: "A slave is hit with a stick, but a hint is enough for the free.", translation: "Hamba sahaya dipukul dengan tongkat, tetapi orang merdeka cukup dengan isyarat." },
                     { arabic: "اُنْظُرْ مَا قَالَ وَلَا تَنْظُرْ مَنْ قَالَ", english: "Look at what is said, not at who said it.", translation: "Lihatlah apa yang dikatakan, jangan lihat siapa yang mengatakan." },
-                    { arabic: "لِكُلِّ مَقَامٍ مَقَالٌ", english: "For every situation, there is a saying.", translation: "Tiap-tiap tempat ada kata-katanya (yang tepat)." },
-                    { arabic: "اليَدُ العُلْيَا خَيْرٌ مِنَ اليَدِ السُّفْلَى", english: "The upper hand is better than the lower hand.", translation: "Tangan di atas lebih baik daripada tangan di bawah." },
-                    { arabic: "أَخِي لَنْ تَنَالَ العِلْمَ إِلَّا بِسِتَّةٍ", english: "Brother, you will not attain knowledge except by six things.", translation: "Saudaraku, engkau tidak akan memperoleh ilmu kecuali dengan enam perkara." },
+                    { arabic: "لِكُلِّ مَقَامٍ مَقَالٌ", english: "For every situation, there is a saying.", translation: "Tiap-tiap tempat ada kata-katanya (yang tepat)." },
+                    { arabic: "اليَدُ العُلْيَا خَيْرٌ مِنَ اليَدِ السُّفْلَى", english: "The upper hand is better than the lower hand.", translation: "Tangan di atas lebih baik daripada tangan di bawah." },
+                    { arabic: "أَخِي لَنْ تَنَالَ العِلْمَ إِلَّا بِسِتَّةٍ", english: "Brother, you will not attain knowledge except by six things.", translation: "Saudaraku, engkau tidak akan memperoleh ilmu kecuali dengan enam perkara." },
                     { arabic: "ذَكَاءٌ وَحِرْصٌ وَاجْتِهَادٌ وَبُلْغَةٌ", english: "Intelligence, desire, strive, and sustenance.", translation: "Kecerdasan, semangat, bersungguh-sungguh, dan bekal." },
                     { arabic: "وَصُحْبَةُ أُسْتَاذٍ وَطُوْلُ زَمَانٍ", english: "Companionship of a teacher and a long time.", translation: "Dan bersahabat dengan guru serta waktu yang panjang." },
                     { arabic: "قِيْمَةُ المَرْءِ مَا يُحْسِنُهُ", english: "The value of a man is what he does well.", translation: "Nilai seseorang adalah apa yang bisa dia lakukan dengan baik." },
                     { arabic: "العِلْمُ خَزَائِنُ وَمَفَاتِيْحُهَا السُؤَالُ", english: "Knowledge is treasuries and its keys are questions.", translation: "Ilmu itu gudang dan kuncinya adalah bertanya." },
-                    { arabic: "مَنْ لَمْ يَذُقْ ذُلَّ التَعَلُّمِ سَاعَةً", english: "He who does not taste the humility of learning for an hour...", translation: "Barang siapa belum merasakan susahnya menuntut ilmu sesaat..." },
-                    { arabic: "تَجَرَّعَ ذُلَّ الجَهْلِ طُوْلَ حَيَاتِهِ", english: "...will swallow the humility of ignorance for a lifetime.", translation: "...ia akan menelan hinanya kebodohan sepanjang hidupnya." },
+                    { arabic: "مَنْ لَمْ يَذُقْ ذُلَّ التَعَلُّمِ سَاعَةً", english: "He who does not taste the humility of learning for an hour...", translation: "Barang siapa belum merasakan susahnya menuntut ilmu sesaat..." },
+                    { arabic: "تَجَرَّعَ ذُلَّ الجَهْلِ طُوْلَ حَيَاتِهِ", english: "...will swallow the humility of ignorance for a lifetime.", translation: "...ia akan menelan hinanya kebodohan sepanjang hidupnya." },
                     { arabic: "رَأْسُ الحِكْمَةِ مَخَافَةُ اللهِ", english: "The head of wisdom is the fear of Allah.", translation: "Pangkal hikmah adalah takut kepada Allah." },
-                    { arabic: "مَنْ تَأَنَّى نَالَ مَا تَمَنَّى", english: "He who is patient gets what he wishes.", translation: "Barang siapa berhati-hati niscaya mendapatkan apa yang dia cita-citakan." },
+                    { arabic: "مَنْ تَأَنَّى نَالَ مَا تَمَنَّى", english: "He who is patient gets what he wishes.", translation: "Barang siapa berhati-hati niscaya mendapatkan apa yang dia cita-citakan." },
                     { arabic: "مَا خَابَ مَنِ اسْتَخَارَ", english: "He who seeks guidance never fails.", translation: "Tidak akan kecewa orang yang meminta pilihan (kepada Allah)." }
                 ],
-                // ==========================================
-                // DATA SCHEDULE TERVERIFIKASI & DIBAKU (FULL TITLES)
-                // ==========================================
+
+                // --- DATA 2: DOSEN & PRODI ---
+                months: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+                prodiData: [
+                    "S3 Manajemen Pendidikan Islam", "S2 Pendidikan Agama Islam", "S2 Akhwal Syakhsiyyah", 
+                    "S2 Pendidikan Guru Madrasah Ibtidaiyah", "S3 Akhwal Syakhsiyyah", "S2 Pendidikan Bahasa Arab", 
+                    "S3 Pendidikan Bahasa Arab", "S3 Pendidikan Agama Islam", "S3 Ekonomi Syariah", 
+                    "S3 Studi Islam", "S2 Manajemen Pendidikan Islam", "S2 Studi Islam", "S2 Ekonomi Syariah"
+                ],
+                dosenData: [
+                    "Prof. Dr. H. Munirul Abidin, M.Ag.", "Prof. Dr. M. Fahim Tharaba, M.Pd.", "Prof. Dr. H. M. Lutfi Mustofa, M.Ag.",
+                    "Dr. H. M. Samsul Hady, M.Ag.", "Prof. Dr. H. Sugeng Listyo Prabowo, M.Pd.", "Dr. H. Muhammad Inam Esha, M.A.",
+                    "Prof. Dr. H. Mulyadi, M.Pd.I.", "Prof. Dr. Hj. Sutiah, M.Pd.", "Prof. Dr. H. Mudjia Rahardjo, M.Si.",
+                    "Prof. Dr. Hj. Like Raskova Octaberlina, M.Ed.", "Prof. Dr. H. Imam Suprayogo", "Prof. Dr. H. Abdul Malik Karim, M.Pd.",
+                    "Prof. Dr. Hj. Tutik Hamidah, M.Ag.", "Dr. H. Bakhruddin Fannani, M.A.", "Prof. Dr. Hj. Ilfi Nurdiana, M.Si.",
+                    "Dr. Parmudjianto, S.Ag, S.E., M.Si.", "Prof. Dr. Hj. Sulalah, M.Ag.", "Prof. H. Aunur Rofiq, Lc. M.Ag. Ph.D.",
+                    "Prof. Dr. H. Abd. Haris, M.Ag.", "Prof. Dr. Marno, M.Ag.", "Dr. Indah Aminatus Zuhriyah, M.Pd.",
+                    "Prof. Dr. H. Nur Ali, M.Pd.", "Prof. H. Slamet, M.M., Ph.D.", "Prof. Dr. Hj. Umi Sumbulah, M.Ag.",
+                    "Prof. Dr. H. Ahmad Barizi, M.A.", "Prof. Dr. H. Wahidmurni, M.Pd.", "Prof. Dr. Hj. Sri Harini, M.Si.",
+                    "Prof. Dr. H. Baharuddin, M.Pd.I.", "Dr. H. Mulyono, M.Ag.", "Prof. Dr. H. M. Zainuddin, M.A.",
+                    "Prof. Dr. H. Moh. Padil, M.Pd.I.", "Prof. Dr. H. Muhammad Walid, M.Ag.", "Prof. Dr. H. Siswanto, SE., M.Si.",
+                    "Prof. Dr. H. Agus Maimun, M.Pd.", "Drs. H. Basri Zain, M.A. Ph.D.", "Prof. Dr. H. Rahmat Aziz, M.Si.",
+                    "Dr. H. Ahmad Fatah Yasin, M.Ag.", "Dr. H. M. Mujab, M.Th.", "Dr. Abd. Gafur, M.Ag.",
+                    "Dr. Mohamad Zubad Nurul Yaqin, M.Pd.", "Dr. H. Nurul Yaqien, S.Pd.I, M.Pd.", "Dr. H. Sudirman, S.Ag, M.Ag.",
+                    "Dr. Luthfiya Fathi Pusposari, M.E.", "Dr. Hj. Nimatuz Zuhroh, M.Si.", "Prof. Dr. Esa Nurwahyuni, M.Pd.",
+                    "Dr. Hj. Devi Pramitha, M.Pd.I.", "Prof. Dr. H. Mohammad Asrori, M.Ag.", "Dr. H. Imron Rosyidi, M.Ed.",
+                    "Dr. Nurlaeli Fitriah, M.Pd.", "Dr. Alfiana Yuli Efiyanti, M.A.", "Dr. Alfin Mustikawan, M.Pd.",
+                    "Dr. Aniek Rahmaniah, M.Si.", "Prof. Dr. A. Nurul Kawakip, M.Pd. M.A.", "Dr. Hj. Samsul Susilawati, M.Pd.",
+                    "Prof. Dr. H. Langgeng Budianto, M.Pd.", "Prof. Dr. H. Abdul Basith, M.Si.", "Prof. Dr. Yusuf Hanafi, M.Ag.",
+                    "Dr. H. Zulfi Mubarok, M.Ag.", "Dr. H. Muhammad Amin Nur, M.A.", "Dr. H. Ahmad Sholeh, M.Ag.",
+                    "Dr. H. Helmi Syaifuddin, M.Fil.", "Prof. Dr. H. M. Samsul Ulum, M.A.", "Dr. Jamilah, M.A.",
+                    "Prof. Dr. H. Roibin, M.H.I.", "Dr. Musataklima, S.H.I., M.Si.", "Dr. H. Moh. Toriquddin, Lc., M.H.I.",
+                    "Prof. Dr. H. Fadil, M.Ag.", "Ali Hamdan, Lc. M.A. Ph.D.", "Prof. Dr. H. Kasuwi Saiban, M.A.",
+                    "Dr. Nur Fadhilah, S.H.I., M.H.I.", "Dr. Miftahus Sholehudin, M.H.I.", "Dr. H. Badruddin, M.H.I.",
+                    "Dr. Muhammad, Lc., M.Th.I.", "Dr. H. Fakhruddin, M.H.I.", "Dr. H. M. Aunul Hakim, S.Ag., M.H.",
+                    "Prof. Dr. H. Abbas Arfan, M.Ag.", "H. Faishal Agil Al Munawar, Lc., M.Hum.", "Dr. H. Khoirul Anam, Lc., M.H.I.",
+                    "Dr. Nor Salam, M.H.I.", "Prof. Dr. H. M. Fauzan Zenrif, M.Ag.", "Dr. H. Nasrullah, M.Th.I.",
+                    "Dr. H. Miftahul Huda, M.Ag.", "Dr. H. Isroqunnajah, M.Ag.", "Dr. H. Ahmad Izzuddin, M.H.I.",
+                    "Dr. H. Zaenul Mahmudi, M.A.", "Dr. H. Harun Al Rasid, SH., M.Hum, CFE.", "Prof. Dr. Hj. Mufidah Ch., M.Ag.",
+                    "Dr. Nur Mahmudah, M.A.", "Dr. H. Musleh Herry, S.H., M.Hum.", "Dr. Susianto, S.H., M.Hum., C.L.A.",
+                    "Prof. Dr. H. Saifullah, M.Hum.", "Dr. Suud Fuadi, S.H.I, M.H.I.", "Prof. Dr. H. Sudirman, M.A.",
+                    "Dr. H. Burhanuddin Susamto, M.Hum.", "Dr. Mustafa Lutfi, SH., M.H.", "Prof. Dr. Hj. Khoirul Hidayah, M.H.",
+                    "Dr. Supriyadi, M.H.", "Dr. H. Abd. Rouf, M.H.I.", "Prof. Dr. Hj. Erfaniah Zuhriah, M.H.",
+                    "Dr. Hj. Istiadah, M.A.", "Prof. H. Triyo Supriyatno, M.Ag. Ph.D.", "Dr. Bintoro Widodo, M.Pd.",
+                    "Dr. Muh. Hambali, M.Ag.", "Drs. H. Djoko Susanto, M.Ed. Ph.D.", "Dr. Agus Mukti Wibowo, M.Pd.",
+                    "Prof. Fahd Mohana, S Alahmadi", "Dr. H. Zulkarnain, S.H., M.H.", "Eko Suprayitno, Ph.D.",
+                    "Dr. Nihayatu Aslamatis Solekah, S.E.", "Dr. Khusnudin, M.Si.", "Dr. H. Ahmad Djalaluddin, Lc. M.A.",
+                    "Dr. H. Misbahul Munir", "Prof. Dr. H. Nur Asnawi, M.Ag.", "Dr. Umrotul Khasanah, M.Si.",
+                    "Prof. Dr. H. Salim Al-Idrus, M.M.", "Dr. Yayuk Sri Rahayu, M.M.", "Prof. Dr. Said Abdelaal Abdelrahman Emam",
+                    "Dr. H. Fauzan al-Mansyur", "Dr. Indah Yuliana, M.M.", "Dr. Kholilah, MSA.", "Dr. Muhammad Sulhan, SE, M.M.",
+                    "Dr. Vivin Maharani", "Prof. Dr. H. D. Hidayat, M.A.", "Dr. H. Sutaman, M.A.", "Prof. Dr. H. M. Abdul Hamid, M.A.",
+                    "Prof. Dr. Faisal Mahmoud Adam Ibrahim, M.A.", "Prof. Dr. Bakri Mohamed Bakheit Ahmed", "Dr. H. Syuhadak, M.A.",
+                    "Dr. H. Slamet Daroini, M.A.", "Prof. Dr. Suliman H Suliman El Warfali", "Prof. Dr. H. Wildana Wargadinata, Lc. M.Ag.",
+                    "Dr. Nur Hasan, M.Ed.", "Dr. Hj. Nur Hasaniyah, M.A.", "Dr. H. Halimi, M.Pd.", "Dr. Abdul Muntaqim Al Anshory, S.Hum., M.Pd.",
+                    "Dr. Hj. Iffat Maimunah, M.Pd.", "Dr. Laily Fitriani, M.Pd.",
+                    "Dr. H. Muhammad Hadi Masruri, Lc., M.A.", "Dr. Ahmad Kholil, M.Fil.I.", "Dr. H. Syaiful Mustofa, M.Pd., M.A.",
+                    "Prof. Dr. Muhaiban", "Dr. Abdul Wahab Rosyidi, M.Pd.", "Dr. Mamluatu Solihah, M.Pd.", "Dr. Achmad Diny Hidayatullah, S.H., M.Pd.",
+                    "Dr. H. Dewi Chamidah, M.Pd.", "Dr. H. Ridwan, S.Ag., M.Pd.I.", "Dr. Hj. Zakiyah Arifah, M.Pd.I.",
+                    "Prof. Dr. Danial Hilmi, M.Pd.", "Dr. Hj. Umi Machmudah, M.Pd.", "Prof. Dr. H. Abdul Aziz, S.Ag., M.Pd.",
+                    "Dr. Hj. Mamluatul Hasanah, M.Pd.", "Dr. Penny Respati Yurisa, M.Pd.", "Prof. Dr. H. Bisri Mustofa, M.Pd.I.",
+                    "Dr. H. Nurhadi, M.A.", "Prof. Dr. H. Uril Bahruddin, M.A.", "Prof. Dr. H. Muh. Ainin, M.Pd.",
+                    "Prof. Dr. Muassomah, M.Si., M.Pd.", "Dr. Ushfiyaturrusuli, M.Pd.", "Dr. H. Ach. Nashichuddin, M.A.",
+                    "Dr. Nur Qomari, M.Pd.I.", "Dr. H. Ahmad Mubaligh, M.Ag.", "Prof. Dr. H. R. Taufiqurahman, M.Pd.",
+                    "Prof. Dr. H. Achmad Khudori Soleh, M.Ag.", "Prof. Dr. Rifa Hidayah, S.Ag, S.Psi, M.Si", "Prof. Dr. H. Nursyam, M.Si.",
+                    "Ribut Wahyudi, M.Ed., Ph.D.", "Dr. Faizuddin Harliansyah, MIM.", "H. Mokhammad Yahya, Ph.D.",
+                    "Dr. H. Zainal Habib, M.Hum.", "Syahril Siddik, M.A., Ph.D.", "Prof. Dr. H. A. Muhtadi Ridwan, M.Ag.",
+                    "Umi Julaihah, S.E., M.Si., Ph.D", "Prof. Dr. Mohammad Aslam, M.A.", "Dr. Segaf, S.E., M.Ec.",
+                    "Dr. Ulfi Kartika Octaviana, SE., M.Ec. Ak.", "Prof. Dr. Fuadah Djohari", "Dr. Esy Nur Aisyah, M.M."
+                ],
+
+                // --- DATA 3: JADWAL KULIAH (LENGKAP) ---
                 schedule: [
                     // --- HALAMAN 1: Doktor Manajemen Pendidikan Islam ---
                     { hari: "Senin", waktu: "09.15 - 11.15", prodi: "S3 MPI", sks: 3, smt: "1", matakuliah: "Pengembangan Filsafat Manajemen Pendidikan Islam", kelas: "A", dosen1: "Prof. Dr. H. Munirul Abidin, M.Ag.", dosen2: "Prof. Dr. M. Fahim Tharaba, M.Pd.", ruang: "B 204" },
@@ -627,13 +973,128 @@
             this.updateClock();
             setInterval(this.updateClock, 1000);
             
-            // Auto-rotate quotes every 5 seconds
+            // Auto-rotate quotes
             setInterval(() => {
                 this.quoteIndex = (this.quoteIndex + 1) % this.quotes.length;
-                this.quoteKey++; // Trigger animation
+                this.quoteKey++; 
             }, 5000);
+
+            // Dummy Data for Sidang (Demo)
+            this.examDatabase.push(
+                { id: Date.now(), mhs: "Abdullah Fulan", nim: "22010112", prodi: "S2 PAI", judul: "Implementasi Kurikulum Merdeka Belajar di Madrasah Aliyah Negeri", bulan: "Januari", penguji: ["Prof. Dr. H. Munirul Abidin, M.Ag.", "Dr. H. Ahmad Fatah Yasin, M.Ag.", "Dr. H. M. Samsul Hady, M.Ag.", "Prof. Dr. H. Abd. Haris, M.Ag."] },
+                { id: Date.now() - 10000000, mhs: "Siti Aminah", nim: "23050111", prodi: "S3 MPI", judul: "Manajemen Mutu Terpadu Pesantren Modern", bulan: "Februari", penguji: ["Prof. Dr. H. Imam Suprayogo", "Prof. Dr. Hj. Sutiah, M.Pd.", "Dr. Indah Aminatus Zuhriyah, M.Pd."] },
+                { id: Date.now() - 20000000, mhs: "Budi Santoso", nim: "23020222", prodi: "S2 ES", judul: "Analisis Ekonometrika pada Perbankan Syariah", bulan: "Februari", penguji: ["Eko Suprayitno, Ph.D.", "Dr. Vivin Maharani"] }
+            );
+        },
+        computed: {
+            currentQuote() {
+                return this.quotes[this.quoteIndex];
+            },
+            // Filter Schedule (FOR TABLE ONLY)
+            filteredSchedule() {
+                if (!this.search) return this.schedule;
+                const s = this.search.toLowerCase();
+                return this.schedule.filter(item => 
+                    item.dosen1.toLowerCase().includes(s) || 
+                    (item.dosen2 && item.dosen2.toLowerCase().includes(s)) ||
+                    item.matakuliah.toLowerCase().includes(s) ||
+                    item.prodi.toLowerCase().includes(s) ||
+                    item.ruang.toLowerCase().includes(s)
+                );
+            },
+            // Group by Day (FOR TABLE ONLY)
+            groupedSchedule() {
+                const days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+                const grouped = {};
+                days.forEach(day => {
+                    const items = this.filteredSchedule.filter(i => i.hari === day);
+                    if (items.length > 0) grouped[day] = items;
+                });
+                return grouped;
+            },
+            // Logic Web 1: Ranking (MODIFIED: Use RAW schedule for static cards)
+            globalStats() {
+                // Gunakan this.schedule (raw data) agar tidak berubah saat search
+                const sorted = this.calculateRanking(this.schedule);
+                return {
+                    top: sorted[0] || { name: '-', total: 0 },
+                    bottom: sorted.length > 0 ? sorted[sorted.length - 1] : { name: '-', total: 0 }
+                };
+            },
+            rankingBySmt() {
+                // Ini tetap menggunakan filteredSchedule agar user bisa mencari spesifik rank dosen
+                const smtGroups = {};
+                this.filteredSchedule.forEach(item => {
+                    if (!smtGroups[item.smt]) smtGroups[item.smt] = [];
+                    smtGroups[item.smt].push(item);
+                });
+                const finalRanking = {};
+                Object.keys(smtGroups).sort().forEach(smt => {
+                    finalRanking[smt] = this.calculateRanking(smtGroups[smt]);
+                });
+                return finalRanking;
+            },
+            // Logic Web 2: Filter Exams
+            filteredExams() {
+                const s = this.search.toLowerCase();
+                return this.examDatabase.filter(item => 
+                    item.mhs.toLowerCase().includes(s) ||
+                    item.judul.toLowerCase().includes(s) ||
+                    item.prodi.toLowerCase().includes(s)
+                );
+            },
+            // Logic Web 2: Admin Stats
+            topExaminer() {
+                if(this.examDatabase.length === 0) return "-";
+                let counts = {};
+                this.examDatabase.forEach(e => {
+                    e.penguji.forEach(p => { if(p) counts[p] = (counts[p] || 0) + 1 });
+                });
+                let sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+                return sorted.length > 0 ? `${sorted[0][0]} (${sorted[0][1]}x)` : "-";
+            },
+            busiestMonth() {
+                if(this.examDatabase.length === 0) return "-";
+                let counts = {};
+                this.examDatabase.forEach(e => counts[e.bulan] = (counts[e.bulan] || 0) + 1);
+                let sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+                return sorted.length > 0 ? sorted[0][0] : "-";
+            },
+            // NEW: Monthly Queue Stats
+            monthlyQueueStats() {
+                const counts = {};
+                this.months.forEach(m => counts[m] = 0);
+                this.examDatabase.forEach(e => {
+                    if(counts[e.bulan] !== undefined) counts[e.bulan]++;
+                });
+                return counts;
+            },
+            // NEW: Examiner Stats with Month Filter
+            filteredExaminerStats() {
+                let stats = {};
+                // Filter by month first
+                const targetExams = this.adminMonthFilter === 'ALL' 
+                    ? this.examDatabase 
+                    : this.examDatabase.filter(e => e.bulan === this.adminMonthFilter);
+
+                targetExams.forEach(e => {
+                    e.penguji.forEach(p => {
+                        if(p) stats[p] = (stats[p] || 0) + 1;
+                    });
+                });
+
+                return Object.entries(stats)
+                    .map(([name, count]) => ({name, count}))
+                    .sort((a,b) => b.count - a.count);
+            }
         },
         methods: {
+            navClass(view) {
+                const base = "px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center ";
+                return this.currentView === view 
+                    ? base + "bg-white text-uin-primary shadow-md" 
+                    : base + "text-green-100 hover:bg-green-800 hover:text-white";
+            },
             updateClock() {
                 const now = new Date();
                 const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
@@ -646,113 +1107,129 @@
                 if (!this.search || !name) return false;
                 return name.toLowerCase().includes(this.search.toLowerCase());
             },
-            // Logika Membersihkan Nama untuk Analisis (Menghilangkan gelar agar bisa digabung)
+            // Helper for Ranking
             getCoreName(fullName) {
                 if (!fullName) return "";
-                let clean = fullName.toLowerCase();
-                // Hapus titik dan koma
-                clean = clean.replace(/[.,]/g, '');
-                
-                // Daftar gelar (Urutan penting: Panjang ke pendek agar tidak salah hapus)
-                const titles = [
-                    'prof', 'drs', 'dr', 'hj', 'h', 'lc', 
-                    'mgs', 'mpd i', 'mpd', 'mag', 'med', 'phd', 'se', 'msi', 'sh', 'mhum', 'mhi', 'mth i', 'mth', 'mfil i', 'mfil', 'sag', 'mh', 'mm', 'si', 'mec', 'mim', 'msa', 'cfe', 'ak'
-                ];
-                
+                let clean = fullName.toLowerCase().replace(/[.,]/g, '');
+                const titles = ['prof', 'drs', 'dr', 'hj', 'h', 'lc', 'mgs', 'mpd i', 'mpd', 'mag', 'med', 'phd', 'se', 'msi', 'sh', 'mhum', 'mhi', 'mth i', 'mth', 'mfil i', 'mfil', 'sag', 'mh', 'mm', 'si', 'mec', 'mim', 'msa', 'cfe', 'ak'];
                 titles.forEach(t => {
                     const regex = new RegExp(`\\b${t}\\b`, 'gi');
                     clean = clean.replace(regex, '');
                 });
-
                 return clean.replace(/\s+/g, ' ').trim();
             },
-            
-            // Logika Penggabungan Ranking
             calculateRanking(items) {
                 const stats = {};
-                
                 items.forEach(item => {
                     const names = [item.dosen1, item.dosen2].filter(n => n && n !== "-" && n !== "" && n !== "Tim");
-                    
                     names.forEach(originalName => {
-                        // Gunakan nama inti untuk ID unik
                         const coreName = this.getCoreName(originalName);
-                        
                         if (!stats[coreName]) {
-                            stats[coreName] = {
-                                name: originalName, // Simpan nama asli
-                                total: 0,
-                                count: 0
-                            };
+                            stats[coreName] = { name: originalName, total: 0, count: 0 };
                         } else {
-                            // Selalu ambil nama yang lebih panjang (gelar lebih lengkap) sebagai tampilan
-                            if (originalName.length > stats[coreName].name.length) {
-                                stats[coreName].name = originalName; 
-                            }
+                            if (originalName.length > stats[coreName].name.length) stats[coreName].name = originalName; 
                         }
-                        
                         stats[coreName].total += parseInt(item.sks);
                         stats[coreName].count += 1;
                     });
                 });
-
                 return Object.values(stats).sort((a, b) => b.total - a.total);
-            }
-        },
-        computed: {
-            // Menggunakan filteredSchedule agar search bar berpengaruh ke ranking
-            globalStats() {
-                const sorted = this.calculateRanking(this.filteredSchedule);
-                return {
-                    top: sorted[0] || { name: '-', total: 0 },
-                    bottom: sorted[sorted.length - 1] || { name: '-', total: 0 }
-                };
             },
-            rankingBySmt() {
-                const smtGroups = {};
-                // Gunakan filteredSchedule di sini juga
-                this.filteredSchedule.forEach(item => {
-                    if (!smtGroups[item.smt]) smtGroups[item.smt] = [];
-                    smtGroups[item.smt].push(item);
+            // Admin Logic
+            login() {
+                if(this.adminPassword === 'admin123') {
+                    this.isAdminLoggedIn = true;
+                    this.loginError = false;
+                    this.adminPassword = '';
+                } else {
+                    this.loginError = true;
+                }
+            },
+            deleteExam(index) {
+                if(confirm("Hapus data ini?")) this.examDatabase.splice(index, 1);
+            },
+            resetExamData() {
+                if(confirm("Hapus SEMUA data sidang?")) this.examDatabase = [];
+            },
+            // Form Logic
+            filterNim(e) {
+                this.form.nim = e.target.value.replace(/[^0-9]/g, '');
+            },
+            addPenguji() {
+                this.form.penguji.push('');
+            },
+            removePenguji(index) {
+                this.form.penguji.splice(index, 1);
+            },
+            triggerFileInput() {
+                document.getElementById('fileInput').click();
+            },
+            handleWordUpload(event) {
+                const file = event.target.files[0];
+                if(!file) return;
+                
+                this.isScanning = true;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    mammoth.extractRawText({arrayBuffer: e.target.result})
+                        .then(result => {
+                            this.parseWordText(result.value);
+                            this.isScanning = false;
+                            alert("Berhasil membaca file! Silakan cek form.");
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            this.isScanning = false;
+                            alert("Gagal membaca file. Pastikan format .docx");
+                        });
+                };
+                reader.readAsArrayBuffer(file);
+            },
+            parseWordText(text) {
+                const lines = text.split('\n');
+                let foundNim = false;
+                this.form.judul = ""; 
+
+                lines.forEach(line => {
+                    const lower = line.toLowerCase();
+                    const cleanLine = line.replace(/[:]/g, "").trim();
+
+                    if (!foundNim) {
+                        const nimMatch = line.match(/\b\d{8,15}\b/);
+                        if (nimMatch) {
+                            this.form.nim = nimMatch[0];
+                            foundNim = true;
+                        }
+                    }
+                    this.prodiData.forEach(p => {
+                        if (lower.includes(p.toLowerCase())) this.form.prodi = p;
+                    });
+                    if ((lower.includes("nama") || lower.includes("name")) && !this.form.mhs) {
+                        let tempName = line.replace(/nama|name|[:.]/gi, "").trim();
+                        if (tempName.length > 3) this.form.mhs = tempName;
+                    }
+                    if (!this.form.judul && line.length > 30 && !lower.includes("universitas") && !lower.includes("fakultas") && !lower.includes("nama") && !lower.includes("nim")) {
+                        this.form.judul = line.trim();
+                    }
+                });
+            },
+            submitSidang() {
+                // REVISI: Validasi Minimal 2 Penguji
+                const validPenguji = this.form.penguji.filter(p => p.trim() !== "");
+                if(validPenguji.length < 2) return alert("Wajib mengisi minimal 2 Penguji (Ketua & Sekretaris/Anggota)!");
+
+                this.examDatabase.push({
+                    id: Date.now(),
+                    ...this.form,
+                    penguji: [...validPenguji] // Clone array
                 });
 
-                const finalRanking = {};
-                Object.keys(smtGroups).sort().forEach(smt => {
-                    finalRanking[smt] = this.calculateRanking(smtGroups[smt]);
-                });
-                return finalRanking;
-            },
-            filteredSchedule() {
-                if (!this.search) return this.schedule; // Jika tidak cari, kembalikan semua
-                const s = this.search.toLowerCase();
-                return this.schedule.filter(item => 
-                    item.dosen1.toLowerCase().includes(s) || 
-                    (item.dosen2 && item.dosen2.toLowerCase().includes(s)) ||
-                    item.matakuliah.toLowerCase().includes(s) ||
-                    item.prodi.toLowerCase().includes(s) ||
-                    item.ruang.toLowerCase().includes(s)
-                );
-            },
-            groupedSchedule() {
-                const days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
-                const grouped = {};
-                days.forEach(day => {
-                    const items = this.schedule.filter(i => i.hari === day);
-                    if (items.length > 0) grouped[day] = items;
-                });
-                return grouped;
-            },
-            searchResultsGroupedByDay() {
-                const days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
-                const grouped = {};
-                days.forEach(day => {
-                    const items = this.filteredSchedule.filter(i => i.hari === day);
-                    if (items.length > 0) grouped[day] = items;
-                });
-                return grouped;
-            },
-            currentQuote() {
-                return this.quotes[this.quoteIndex];
+                alert("Data berhasil diajukan! Menunggu verifikasi admin.");
+                this.currentView = 'home';
+                this.activeTab = 'sidang';
+                
+                // Reset form
+                this.form = { mhs: '', nim: '', prodi: '', judul: '', bulan: 'Januari', penguji: ['', '', '', ''] };
             }
         }
     }).mount('#app')
